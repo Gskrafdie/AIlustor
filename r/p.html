@@ -1,0 +1,4 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reel</title><style>html{background:transparent}</style></head><body><script>
+// opens one reel out of its bundle: p.html#qp-69 reads qp-6.json
+(async()=>{const id=location.hash.slice(1),m=id.match(/^([a-z]+)-(\d+)$/);if(!m)return;const b=await(await fetch(m[1]+'-'+Math.floor(m[2]/10)+'.json'+location.search)).json();if(!b[id])return;document.open();document.write(b[id]);document.close()})();
+</script></body></html>

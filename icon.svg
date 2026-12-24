@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+<radialGradient id="b" cx=".5" cy=".18" r="1"><stop offset="0" stop-color="#7a5a34"/><stop offset=".45" stop-color="#38291a"/><stop offset="1" stop-color="#0e0c0b"/></radialGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3d6"/><stop offset=".55" stop-color="#e9c582"/><stop offset="1" stop-color="#b98a45"/></linearGradient></defs>
+<rect width="1024" height="1024" rx="228" fill="url(#b)"/>
+<g transform="translate(512 512) scale(1) translate(-512 -512)">
+<polygon points="512.00,140.00 620.96,248.96 775.04,248.96 775.04,403.04 884.00,512.00 775.04,620.96 775.04,775.04 620.96,775.04 512.00,884.00 403.04,775.04 248.96,775.04 248.96,620.96 140.00,512.00 248.96,403.04 248.96,248.96 403.04,248.96" fill="none" stroke="url(#g)" stroke-width="30" stroke-linejoin="round"/>
+<polygon points="612.26,269.94 653.79,370.21 754.06,411.74 712.53,512.00 754.06,612.26 653.79,653.79 612.26,754.06 512.00,712.53 411.74,754.06 370.21,653.79 269.94,612.26 311.47,512.00 269.94,411.74 370.21,370.21 411.74,269.94 512.00,311.47" fill="none" stroke="url(#g)" stroke-opacity=".5" stroke-width="12" stroke-linejoin="round"/>
+<path d="M452 402v220l184-110z" fill="url(#g)" stroke="url(#g)" stroke-width="26" stroke-linejoin="round"/></g></svg>

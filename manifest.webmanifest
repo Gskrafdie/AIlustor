@@ -1,0 +1,48 @@
+{
+ "name": "AIlustor library",
+ "short_name": "AIlustor",
+ "description": "Reels, posters and infographics on the Qur’an and Sunnah by @algo._.graphics, in full quality. Watch, zoom, read the captions and sources, and save what you like.",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0c0c0e",
+ "theme_color": "#0c0c0e",
+ "lang": "en",
+ "categories": [
+  "education",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Reels",
+   "url": "./#reels"
+  },
+  {
+   "name": "Posters",
+   "url": "./#posters"
+  },
+  {
+   "name": "Infographics",
+   "url": "./#infographics"
+  }
+ ]
+}
