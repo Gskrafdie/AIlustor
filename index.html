@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AIlustor library</title>
+<meta name="claude:search" content="A gallery app for the @algo._.graphics reels, cinematic posters and Islamic infographics. Swipe through pieces, play whole series, search titles, sources and text, zoom, keep favourites and copy captions. Select one, some or all and export them as a ZIP, a PDF, images or MP4 videos. Dark museum look whose colour follows the artwork. Also a portfolio, media library or content archive.">
 <meta name="theme-color" content="#0c0c0e">
 <meta name="description" content="Reels, posters and infographics on the Qur’an and Sunnah by @algo._.graphics, in full quality. Watch, zoom, read the captions and sources, and save what you like.">
 <link rel="canonical" href="https://gskrafdie.github.io/AIlustor/">
@@ -255,7 +256,7 @@ async function sync(loud,quiet){
     const r=await fetch(bust('library.json',Date.now().toString(36)),{cache:'no-store'}); if(!r.ok) throw 0;
     const j=await r.json(), first=!L.length, had=new Set(L.map(i=>i.id)); last=Date.now();
     if(j.updated!==updated){
-      updated=j.updated; ver=j.v||{}; L=j.items; by=Object.fromEntries(L.map(i=>[i.id,i])); more=moreP=null;
+      updated=j.updated; ver=PUB&&j.v||{}; L=j.items; by=Object.fromEntries(L.map(i=>[i.id,i])); more=moreP=null;
       const seen=ls.get('seen'); if(seen){const s=new Set(seen);L.forEach(i=>s.has(i.id)||fresh.add(i.id))} ls.set('seen',L.map(i=>i.id));
       const n=first?fresh.size:L.filter(i=>!had.has(i.id)).length;
       getMore();
@@ -632,6 +633,6 @@ hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script>
 <noscript><p style="padding:24px">The library needs JavaScript to open.</p></noscript>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}))</script>
+<script>if(!window.claude&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{}))</script>
 </body>
 </html>
