@@ -91,6 +91,8 @@ elif cmd=='make':
         if K=='info':
             lab=next((x.split('·')[0].strip() for x in ls[:4] if x.split('·')[0].strip() in CAT),ls[0]); e['cat']=old.get('c') or CAT.get(lab) or 'studies'
             if lab not in CAT: print('NOTE new topic label',lab,'on',n,': check its cat in spec.json')
+        new=re.sub(r'\s*\(.*?\)$','',p[0])
+        if old and slug(new)!=slug(old['t']): print(f"NOTE {n}: the canvas calls it \"{p[0]}\", the library \"{old['t']}\". Use the canvas title if the board's own heading changed")
         spec.append(e); print(n,'|',e['title'],'|',e['ref'],'|',e.get('cat',''),'|',e['src'][:150])
     json.dump(spec,open(B+'/spec.json','w'),ensure_ascii=False,indent=1); print(len(spec),'in spec.json; look at every PNG before adding')
 elif cmd=='record':

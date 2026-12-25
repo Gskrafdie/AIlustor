@@ -71,16 +71,21 @@ def cover(i,s,full):
     w,h=im.size; cw=.874*w; y=SER[s][1]*h; return im.crop((round((w-cw)/2),round(y),round((w+cw)/2),round(y+cw*1.25))),round(t,2)
 tiles=[]
 for p in spec:
-    k=p['kind']; t=p['title'].replace("'",'’')
+    k=p['kind']; i=f"{p['series']}-{int(p['ep'])}" if k=='reel' else ('p-' if k=='poster' else 'i-')+re.sub(r'[^a-z0-9]+','-',p['id'].lower()).strip('-'); was=by.get(i)
+    if was:                                                    # a changed piece: whatever the spec leaves out stays as it was
+        q=dict(title=was['t'],src=was.get('src',''),ref=was.get('ref',''),cat=was.get('c',''),caption=more.get(i,{}).get('cap',''),text=more.get(i,{}).get('x',''))
+        if p.get('src') and p['src']!=q['src'] and p.get('caption',q['caption'])==q['caption']: warn.append(f"{i}: its sources changed but its caption did not, check the caption. Sources were {q['src']}, now {p['src']}")
+        p={**q,**{a:b for a,b in p.items() if b not in('',None)}}
+    t=p['title'].replace("'",'’')
     if k=='reel':
-        s,n=p['series'],int(p['ep']); i=f'{s}-{n}'; assert s in SER,s
+        s,n=p['series'],int(p['ep']); assert s in SER,s
         h,d,x=slim(p,i); open(D+'r/_.html','w').write(h); im,c=cover(i,s,os.path.abspath(p['html'])); os.remove(D+'r/_.html'); f=f'r/{s}-{n//10}.json'
         B=json.load(open(D+f)) if os.path.exists(D+f) else {}
         if not B and any(q['k']=='reel' and q['s']==s and q['n']//10==n//10 and q['id']!=i for q in L): sys.exit(f'fetch {f} from the artifact first, or its other episodes would be lost')
         B[i]=h; open(D+f,'w').write('{\n'+',\n'.join(json.dumps(a)+':'+json.dumps(b,ensure_ascii=False) for a,b in B.items())+'\n}'); out.append(f)
         it=dict(id=i,k=k,s=s,n=n,t=t,d=d,au=i,src=p.get('src',''),a=tint(im),p=c)
     else:
-        assert k in('poster','info'),k; i=('p-' if k=='poster' else 'i-')+re.sub(r'[^a-z0-9]+','-',p['id'].lower()).strip('-'); im=Image.open(p['image']).convert('RGB')
+        assert k in('poster','info'),k; im=Image.open(p['image']).convert('RGB')
         if abs(im.width/im.height-.8)>.004: sys.exit(f'{i}: the image must be 4:5, this is {im.size}')
         if im.width<2160: warn.append(f'{i}: only {im.width}px wide; render the board at 2160 x 2700 instead of enlarging it')
         if im.size!=(2160,2700): im=im.resize((2160,2700),Image.LANCZOS)

@@ -260,20 +260,21 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Pr
 
 /* ---------- library: fetched fresh when the app is opened or brought back, then checked every two minutes while it is on screen ---------- */
 const PUB=!window.claude,bust=(u,k)=>PUB?u+'?'+k:u;          // on the public site a new address each time gets past the host's ten-minute cache
-let late=0,ver={};const at=p=>ver[p]?p+'?v='+ver[p]:p,film=i=>{const v=ver[`r/${i.s}-${Math.floor(i.n/10)}.json`];return`r/p.html${v?'?v='+v:''}#${i.id}`};   // a replaced file gets a new address, so nobody sees the old one
+let late=0,ver={},vs={};const mark=(i,v)=>JSON.stringify(i)+(i.k==='reel'?v[`m/${i.au}.mp3`]:v[`i/${i.id}.jpg`]);   // tells a corrected piece from an untouched one
+const at=p=>ver[p]?p+'?v='+ver[p]:p,film=i=>{const v=ver[`r/${i.s}-${Math.floor(i.n/10)}.json`];return`r/p.html${v?'?v='+v:''}#${i.id}`};   // a replaced file gets a new address, so nobody sees the old one
 async function sync(loud,quiet){
   if(!quiet)$('sync').classList.add('on');
   try{
     const r=await fetch(bust('library.json',Date.now().toString(36)),{cache:'no-store'}); if(!r.ok) throw 0;
-    const j=await r.json(), first=!L.length, had=new Set(L.map(i=>i.id)); last=Date.now();
+    const j=await r.json(), first=!L.length, had=new Map(L.map(i=>[i.id,mark(i,vs)])); last=Date.now();
     if(j.updated!==updated){
-      updated=j.updated; ver=PUB&&j.v||{}; L=j.items; by=Object.fromEntries(L.map(i=>[i.id,i])); more=moreP=null;
+      updated=j.updated; vs=j.v||{}; ver=PUB?vs:{}; L=j.items; by=Object.fromEntries(L.map(i=>[i.id,i])); more=moreP=null;
       const seen=ls.get('seen'); if(seen){const s=new Set(seen);L.forEach(i=>s.has(i.id)||fresh.add(i.id))} ls.set('seen',L.map(i=>i.id));
-      const n=first?fresh.size:L.filter(i=>!had.has(i.id)).length;
+      const n=first?fresh.size:L.filter(i=>!had.has(i.id)).length, m=first?0:L.filter(i=>had.has(i.id)&&had.get(i.id)!==mark(i,vs)).length;
       getMore();
       // someone part-way down a page is not moved: the button at the top says what arrived, and shows it when tapped
       if(!first&&(cur||picking||scrollY>240||$('ex').open)){late+=n;route.v=updated}
-      else if(!cur){route();if(n)toast(n===1?'1 new piece added':n+' new pieces added')}else route();
+      else if(!cur){route();if(n)toast(n===1?'1 new piece added':n+' new pieces added');else if(m)toast(plural(m,'piece')+' updated')}else route();
     } else if(loud&&!late) toast('You have the latest library');
     label();
   }catch{
