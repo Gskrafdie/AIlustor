@@ -4,22 +4,23 @@ const START=['./','manifest.webmanifest','icon-192.png','library.json','more.jso
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(START)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>![APP,PICS,'keep-1','reels-1'].includes(n)).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 const put=async(name,key,res)=>{if(!res||!res.ok||res.type!=='basic')return;try{const c=await caches.open(name);await c.put(key,res)}catch{}};
-// newest first, kept copy if the network fails or takes too long
-async function newest(req,key,wait){
-  const net=fetch(req,{cache:'no-cache'}).then(r=>{put(APP,key,r.clone());return r});
+// newest first, kept copy if the network fails, returns 5xx, or takes too long
+async function newest(e,req,key,wait){
+  const net=fetch(req,{cache:'no-cache'}).then(r=>{if(r.status>=500)throw 0;e.waitUntil(put(APP,key,r.clone()));return r});
+  net.catch(()=>{});
   const kept=()=>caches.match(key);
   try{return await Promise.race([net,new Promise((_,no)=>setTimeout(()=>no(0),wait))])}
   catch{return await kept()||net}
 }
 // kept copy first; a changed file has a new address, so the old one is dropped
-async function keptFirst(req,url){
+async function keptFirst(e,req,url){
   const hit=await caches.match(req);if(hit)return hit;
   const r=await fetch(req);
-  if(r.ok){const c=await caches.open(PICS),copy=r.clone();(async()=>{try{for(const k of await c.keys(url.pathname,{ignoreSearch:true}))await c.delete(k);await c.put(req,copy);
-    if(url.pathname.includes('/i/')){const big=(await c.keys()).filter(k=>k.url.includes('/i/'));for(const k of big.slice(0,Math.max(0,big.length-KEEP)))await c.delete(k)}}catch{}})()}
+  if(r.ok){const copy=r.clone();e.waitUntil((async()=>{try{const c=await caches.open(PICS);for(const k of await c.keys(url.pathname,{ignoreSearch:true}))await c.delete(k);await c.put(req,copy);
+    if(url.pathname.includes('/i/')){const big=(await c.keys()).filter(k=>k.url.includes('/i/'));for(const k of big.slice(0,Math.max(0,big.length-KEEP)))await c.delete(k)}}catch{}})())}
   return r;
 }
-async function both(req){const hit=await caches.match(req),net=fetch(req).then(r=>{put(APP,req,r.clone());return r});if(hit){net.catch(()=>{});return hit}return net}
+async function both(e,req){const hit=await caches.match(req),net=fetch(req).then(r=>{e.waitUntil(put(APP,req,r.clone()));return r});if(hit){net.catch(()=>{});e.waitUntil(net);return hit}return net}
 // a reel's sound that was kept on this device, in the pieces a player asks for
 async function sound(q){
   const k=await caches.match(q.url);if(!k)return fetch(q);const r=/bytes=(\d+)-(\d*)/.exec(q.headers.get('range')||'');if(!r)return k;
@@ -27,16 +28,16 @@ async function sound(q){
   return new Response(b.slice(a,z+1,'audio/mpeg'),{status:206,headers:{'Content-Type':'audio/mpeg','Content-Range':`bytes ${a}-${z}/${b.size}`,'Content-Length':String(z-a+1),'Accept-Ranges':'bytes'}});
 }
 // the page that plays reels is one file, whichever reel it is asked for
-async function frame(q,key){const k=await caches.match(key);if(k)return k;const r=await fetch(q);put(PICS,key,r.clone());return r}
+async function frame(e,q,key){const k=await caches.match(key);if(k)return k;const r=await fetch(q);e.waitUntil(put(PICS,key,r.clone()));return r}
 self.addEventListener('fetch',e=>{
   const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(ROOT)||q.headers.has('x-keep'))return;
   const p=u.pathname.slice(ROOT.length);
   if(p.endsWith('.mp3')&&(self.navigator.onLine===false||!q.headers.has('range')))return e.respondWith(sound(q));
   if(q.headers.has('range'))return;
-  if(q.mode==='navigate'&&(p===''||p==='index.html'))return e.respondWith(newest(q,ROOT,3500));
-  if(p==='library.json'||p==='more.json')return e.respondWith(newest(q,ROOT+p,6000));
-  if(p==='r/p.html'&&u.search)return e.respondWith(frame(q,u.pathname+'?p='+u.searchParams.get('p')));
+  if(q.mode==='navigate'&&(p===''||p==='index.html'))return e.respondWith(newest(e,q,ROOT,3500));
+  if(p==='library.json'||p==='more.json')return e.respondWith(newest(e,q,ROOT+p,6000));
+  if(p==='r/p.html'&&u.search)return e.respondWith(frame(e,q,u.pathname+'?p='+u.searchParams.get('p')));
   if(p.startsWith('p/')||p.startsWith('o/'))return;
-  if(u.search&&/^(i|t|m|r)\//.test(p)||p.startsWith('f/')||p.startsWith('w/'))return e.respondWith(keptFirst(q,u));
-  if(/^(x|x-aac)\.js$|^r\/p\.html$|^m\/(sky|dawn)\.jpg$|^(icon|maskable|apple).*\.png$|^manifest/.test(p))return e.respondWith(both(q));
+  if(u.search&&/^(i|t|m|r)\//.test(p)||p.startsWith('f/')||p.startsWith('w/'))return e.respondWith(keptFirst(e,q,u));
+  if(/^(x|x-aac)\.js$|^r\/p\.html$|^m\/(sky|dawn)\.jpg$|^(icon|maskable|apple).*\.png$|^manifest/.test(p))return e.respondWith(both(e,q));
 });
