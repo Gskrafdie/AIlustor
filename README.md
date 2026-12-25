@@ -4,7 +4,7 @@ Reels, posters and infographics on the Qur'an and Sunnah by [@algo._.graphics](h
 
 **Open it:** https://gskrafdie.github.io/AIlustor/
 
-344 pieces, each with its caption and sources. The site updates itself when new pieces are added here.
+350 pieces, each with its caption and sources. The site updates itself when new pieces are added here.
 
 ## Rights
 
