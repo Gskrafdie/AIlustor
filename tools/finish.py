@@ -48,25 +48,48 @@ for f in os.listdir(D+'o'): f[:-4] in ids or os.remove(D+'o/'+f)
 for f in os.listdir(D+'p'):
     if f not in ids:
         fp=D+'p/'+f; shutil.rmtree(fp) if os.path.isdir(fp) else os.remove(fp)
+force_all='--all' in sys.argv[2:]
+cache_p=D+'.git/ailustor-og-cache.json'
+og_cache={}
+if not force_all and os.path.isdir(D+'.git') and os.path.exists(cache_p):
+    try:
+        with open(cache_p,encoding='utf-8') as fh: og_cache=json.load(fh)
+    except Exception: og_cache={}
+cards_v=h(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cards.py'))
+next_cache={}; drawn=0
 for i in L:
-    n,k=map(int,i['h']); im=sheets.get(n) or sheets.setdefault(n,Image.open(f'{D}t/{n}.webp').convert('RGB'))
+    n,k=map(int,i['h'])
     t=i['t']; sub=f"{SER[i['s']]}, episode {i['n']}" if i['k']=='reel' else i.get('ref') or 'AIlustor library'; cap=more[i['id']]['cap']; d=lead(cap); u=f"{URL}p/{i['id']}/"
-    card(im.crop((k%3*600,k//3*750,k%3*600+600,k//3*750+750)),t,sub,cap,i['a'],i['d'] if i['k']=='reel' else None).save(f"{D}o/{i['id']}.jpg",quality=84,progressive=True)
+    o_path=f"{D}o/{i['id']}.jpg"
+    fp=hashlib.sha256(j([cards_v,v[f"t/{n}.webp"],k,t,sub,cap,i['a'],i['d'] if i['k']=='reel' else None]).encode('utf-8')).hexdigest()[:16]
+    if force_all or not os.path.exists(o_path) or og_cache.get(i['id'])!=fp:
+        im=sheets.get(n) or sheets.setdefault(n,Image.open(f'{D}t/{n}.webp').convert('RGB'))
+        card(im.crop((k%3*600,k//3*750,k%3*600+600,k//3*750+750)),t,sub,cap,i['a'],i['d'] if i['k']=='reel' else None).save(o_path,quality=84,progressive=True)
+        drawn+=1
+    next_cache[i['id']]=fp
     body=''.join(f'<p>{E(x)}</p>' for x in cap.split('\n') if x.strip()); os.makedirs(D+f"p/{i['id']}",exist_ok=True)
-    with open(D+f"p/{i['id']}/index.html",'w',encoding='utf-8') as fh: fh.write(f'''<!DOCTYPE html>
+    p_path=D+f"p/{i['id']}/index.html"
+    page_html=f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(t)} · AIlustor library</title>
 <meta name="description" content="{E(d)}">
 <link rel="canonical" href="{u}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="AIlustor library"><meta property="og:title" content="{E(t+' · '+sub)}"><meta property="og:description" content="{E(d)}">
-<meta property="og:url" content="{u}"><meta property="og:image" content="{URL}o/{i['id']}.jpg?v={h(D+'o/'+i['id']+'.jpg')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="{u}"><meta property="og:image" content="{URL}o/{i['id']}.jpg?v={h(o_path)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../icon.svg" type="image/svg+xml"><meta name="theme-color" content="#0c0c0e">
 <script>location.replace('../../#{i['id']}')</script>
 <style>body{{margin:0;background:#0c0c0e;color:#f5f2ec;font:16px/1.6 system-ui,sans-serif}}main{{max-width:600px;margin:auto;padding:24px}}img{{width:100%;height:auto;border-radius:18px}}a{{color:inherit}}</style></head>
 <body><main><img src="../../o/{i['id']}.jpg" width="1200" height="630" alt="{E(t)}"><h1>{E(t)}</h1><p>{E(sub)}</p>{body}<p><a href="../../#{i['id']}">Open in the AIlustor library</a></p><p>More on Instagram: <a href="https://www.instagram.com/algo._.graphics/">@algo._.graphics</a></p></main></body></html>
-''')
+'''
+    old_html=''
+    if os.path.exists(p_path):
+        with open(p_path,encoding='utf-8') as fh: old_html=fh.read()
+    if old_html!=page_html:
+        with open(p_path,'w',encoding='utf-8') as fh: fh.write(page_html)
+if os.path.isdir(D+'.git'):
+    with open(cache_p,'w',encoding='utf-8') as fh: json.dump(next_cache,fh)
 with open(D+'README.md',encoding='utf-8') as fh: r=fh.read()
 with open(D+'README.md','w',encoding='utf-8') as fh: fh.write(re.sub(r'^\d+ pieces,',f'{len(L)} pieces,',r,flags=re.M))
 mb=sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(D) if '.git' not in a.split(os.sep) for f in fs)/1e6
-print(len(L),'pieces,',round(mb),'MB of the 1000 MB a GitHub Pages site may hold')
+print(len(L),'pieces,',round(mb),'MB of the 1000 MB a GitHub Pages site may hold'+f' ({drawn} cards drawn)')
 if mb>850: print('NOTE the site is nearly full: tell the user before adding more')
