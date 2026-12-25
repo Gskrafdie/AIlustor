@@ -6,11 +6,16 @@ DIR holds the live copies of library.json, more.json, f/fonts.css, and, when the
 Writes the changed files into DIR and prints the list to publish. Nothing is uploaded from here."""
 import base64,colorsys,datetime,hashlib,html,io,json,os,re,sys,threading,http.server,functools
 from PIL import Image
-D=os.path.abspath(sys.argv[1])+'/'; spec=json.load(open(sys.argv[2])); W,H=600,750
+D=os.path.abspath(sys.argv[1])+'/'; W,H=600,750
+def rd(p):
+    with open(p,encoding='utf-8') as f: return f.read()
+def wr(p,b):
+    with open(p,'wb') as f: f.write(b if isinstance(b,bytes) else b.encode('utf-8'))
+spec=json.loads(rd(sys.argv[2]))
 SER={'qp':('Qur’an patterns',.168),'ramadan':('100 days till Ramadan',.15),'rooted':('Rooted',.14)}
 CATS={'science','studies','patterns','morale','dua','sunnah','ramadan'}
 KNOWN={'2b0c24d310':'../m/dawn.jpg','49f27ee23b':'../m/sky.jpg'}            # the shared backgrounds, already in the library at 2x
-lib=json.load(open(D+'library.json')); more=json.load(open(D+'more.json')); L=lib['items']; by={i['id']:i for i in L}; out=[]; warn=[]
+lib=json.loads(rd(D+'library.json')); more=json.loads(rd(D+'more.json')); L=lib['items']; by={i['id']:i for i in L}; out=[]; warn=[]
 for d in 'imrtf': os.makedirs(D+d,exist_ok=True)
 def tint(im):
     z=im.convert('RGB').resize((48,60),Image.BOX).tobytes(); px=[z[k:k+3] for k in range(0,len(z),3)]; a=[0,0,0]; w=0
@@ -20,26 +25,27 @@ def tint(im):
     h,l,s=colorsys.rgb_to_hls(*[v/w for v in a]); return '#%02x%02x%02x'%tuple(round(v*255) for v in colorsys.hls_to_rgb(h,min(max(l,.30),.42),min(max(s,.22),.55)))
 def slim(p,i):
     """a full reel page -> a light one that shares the library's fonts and backgrounds, and takes its clock from the player"""
-    h=open(p['html'],encoding='utf-8').read(); css=open(D+'f/fonts.css').read() if os.path.exists(D+'f/fonts.css') else ''
+    h=rd(p['html']); css=rd(D+'f/fonts.css') if os.path.exists(D+'f/fonts.css') else ''
     norm=lambda b:tuple((re.search(k+r'\s*:\s*([^;}]+)',b) or [0,''])[1].replace('"',"'").replace(' ','').strip("'").upper() for k in('font-family','font-style','font-weight','unicode-range'))
     have={norm(b) for b in re.findall(r'@font-face\s*\{.*?\}',css,re.S)}; add=[]
     for b in re.findall(r'@font-face\s*\{.*?\}',h,re.S):
         if norm(b) in have: continue
         have.add(norm(b)); m=re.search(r'base64,([A-Za-z0-9+/=]+)',b)
         if not m: continue
-        n=1+max([int(x) for x in re.findall(r'url\((\d+)\.woff2\)',css+''.join(add))] or [-1]); open(D+f'f/{n:02d}.woff2','wb').write(base64.b64decode(m[1])); out.append(f'f/{n:02d}.woff2'); add.append(re.sub(r'url\([^)]*\)',f'url({n:02d}.woff2)',re.sub(r'\s+',' ',b)))
-    if add: open(D+'f/fonts.css','w').write(css+'\n'+'\n'.join(add)); out.append('f/fonts.css')
+        n=1+max([int(x) for x in re.findall(r'url\((\d+)\.woff2\)',css+''.join(add))] or [-1]); wr(D+f'f/{n:02d}.woff2',base64.b64decode(m[1])); out.append(f'f/{n:02d}.woff2'); add.append(re.sub(r'url\([^)]*\)',f'url({n:02d}.woff2)',re.sub(r'\s+',' ',b)))
+    if add: wr(D+'f/fonts.css',css+'\n'+'\n'.join(add)); out.append('f/fonts.css')
     h=re.sub(r'@font-face\s*\{.*?\}\s*','',h,flags=re.S); n=[0]
     m=re.search(r'data:audio/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=]+)',h)
-    if p.get('mp3'): b=open(p['mp3'],'rb').read()
+    if p.get('mp3'):
+        with open(p['mp3'],'rb') as f: b=f.read()
     elif m: b=base64.b64decode(m[1])
     else: sys.exit(f"{i}: no sound found; give \"mp3\"")
     if not(b[:3]==b'ID3' or b[0]==255 and b[1]>=224): sys.exit(f'{i}: the sound must be an MP3 (convert with ffmpeg -b:a 192k)')
-    open(D+f'm/{i}.mp3','wb').write(b); out.append(f'm/{i}.mp3'); h=re.sub(r'new Audio\((["\'])data:audio/[^"\']*\1\)','new Audio()',h); h=re.sub(r'data:audio/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+','',h)
+    wr(D+f'm/{i}.mp3',b); out.append(f'm/{i}.mp3'); h=re.sub(r'new Audio\((["\'])data:audio/[^"\']*\1\)','new Audio()',h); h=re.sub(r'data:audio/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+','',h)
     def img(m):
         b=base64.b64decode(m[2]); k=hashlib.sha1(b).hexdigest()[:10]
         if k in KNOWN: return KNOWN[k]
-        n[0]+=1; f=f'm/{i}-{n[0]}.'+{'jpeg':'jpg'}.get(m[1],m[1]); open(D+f,'wb').write(b); out.append(f); return '../'+f
+        n[0]+=1; f=f'm/{i}-{n[0]}.'+{'jpeg':'jpg'}.get(m[1],m[1]); wr(D+f,b); out.append(f); return '../'+f
     h=re.sub(r'data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)',img,h)
     h=re.sub(r"ui\.addEventListener\('click', ?play\);",'',h); h=re.sub(r"addEventListener\('keydown'[^\n]*\n",'\n',h)
     if 'renderAt' not in h or not re.search(r'const DURATION\s*=\s*[\d.]+',h): sys.exit(f'{i}: not a renderAt(t) reel page with a DURATION')

@@ -14,8 +14,8 @@ CAT={'SCIENCE':'science','PATTERNS':'patterns','SUNNAH':'sunnah','ADAB':'sunnah'
 slug=lambda n:re.sub(r'[^a-z0-9]+','-',re.sub(r'(?<=[a-z])(?=[A-Z])','-',n).lower()).strip('-')
 sha=lambda f:hashlib.sha256(open(f,'rb').read()).hexdigest()
 def sync(D): 
-    f=D+'/tools/sync.json'; return json.load(open(f)) if os.path.exists(f) else {'boards':{'poster':{'version':'','files':{}},'info':{'version':'','files':{}}},'stand_in_captions':[]}
-def save(D,s): json.dump(s,open(D+'/tools/sync.json','w'),ensure_ascii=False,indent=1,sort_keys=True)
+    f=D+'/tools/sync.json'; return json.load(open(f,encoding='utf-8')) if os.path.exists(f) else {'boards':{'poster':{'version':'','files':{}},'info':{'version':'','files':{}}},'stand_in_captions':[]}
+def save(D,s): json.dump(s,open(D+'/tools/sync.json','w',encoding='utf-8'),ensure_ascii=False,indent=1,sort_keys=True)
 def foot(ls):
     o=[]
     for x in reversed(ls):
@@ -37,7 +37,7 @@ def draw(box,names):
         def end_headers(s): s.send_header('Access-Control-Allow-Origin','*'); super().end_headers()
     up=lambda d:http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=d)); a,b=up(box),up(NM)
     for s in (a,b): threading.Thread(target=s.serve_forever,daemon=True).start()
-    css='\n'.join(open(f'{NM}/{p}/{w}.css').read().replace('url(./files/',f'url(http://127.0.0.1:{b.server_port}/{p}/files/').replace('Display Variable','Display') for p,ws in FONTS.items() for w in ws).replace('font-display: swap','font-display: block')
+    css='\n'.join(open(f'{NM}/{p}/{w}.css',encoding='utf-8').read().replace('url(./files/',f'url(http://127.0.0.1:{b.server_port}/{p}/files/').replace('Display Variable','Display') for p,ws in FONTS.items() for w in ws).replace('font-display: swap','font-display: block')
     out={}; bad=[]
     with sync_playwright() as p:
         br=p.chromium.launch(args=['--font-render-hinting=none','--force-color-profile=srgb']); c=br.new_context(viewport={'width':2160,'height':2700},device_scale_factor=1)
@@ -78,14 +78,14 @@ if cmd=='scan':
         if h not in known: print('NEW OR CHANGED',h[:12],f)
     print(n,'files checked; match each sha to its name in the read_file summary')
 elif cmd=='make':
-    cv=json.load(open(B+'/canvas.json'))['boards']; lib={i['id']:i for i in json.load(open(D+'/library.json'))['items']}; more=json.load(open(D+'/more.json'))
+    cv=json.load(open(B+'/canvas.json',encoding='utf-8'))['boards']; lib={i['id']:i for i in json.load(open(D+'/library.json',encoding='utf-8'))['items']}; more=json.load(open(D+'/more.json',encoding='utf-8'))
     names=[n for n in sorted(os.path.basename(f)[:-8] for f in glob.glob(B+'/*.dc.html')) if n+'.dc.html' in cv]
     skip=[n for n in names if re.search(r'\b(temp|draft|trial|test|withdrawn|old)\b',cv[n+'.dc.html'].get('title',''),re.I)]; names=[n for n in names if n not in skip]
     if skip: print('NOTE left out, marked as drafts:',skip)
     T=draw(B,names); names=[n for n in names if n in T]; spec=[]
     for n in names:
         ls=T[n]; i=('p-' if K=='poster' else 'i-')+slug(n); old=lib.get(i,{}); p=cv[n+'.dc.html']['title'].split(' · '); f=f'{B}/captions/{n}.md'
-        cap=open(f).read().strip() if os.path.exists(f) else more.get(i,{}).get('cap','')
+        cap=open(f,encoding='utf-8').read().strip() if os.path.exists(f) else more.get(i,{}).get('cap','')
         if not cap: print('NEEDS A CAPTION',n)
         e=dict(kind=K,id=slug(n),title=old.get('t') or p[0],ref=old.get('ref') or ' · '.join(p[1:]),src=foot(ls),image=f'{B}/{n}.png',caption=cap,text=' '.join(ls)[:1600])
         if K=='info':
@@ -94,9 +94,9 @@ elif cmd=='make':
         new=re.sub(r'\s*\(.*?\)$','',p[0])
         if old and slug(new)!=slug(old['t']): print(f"NOTE {n}: the canvas calls it \"{p[0]}\", the library \"{old['t']}\". Use the canvas title if the board's own heading changed")
         spec.append(e); print(n,'|',e['title'],'|',e['ref'],'|',e.get('cat',''),'|',e['src'][:150])
-    json.dump(spec,open(B+'/spec.json','w'),ensure_ascii=False,indent=1); print(len(spec),'in spec.json; look at every PNG before adding')
+    json.dump(spec,open(B+'/spec.json','w',encoding='utf-8'),ensure_ascii=False,indent=1); print(len(spec),'in spec.json; look at every PNG before adding')
 elif cmd=='record':
-    done={x['id'] for x in json.load(open(B+'/spec.json'))}; pre='p-' if K=='poster' else 'i-'; st=set(S['stand_in_captions'])
+    done={x['id'] for x in json.load(open(B+'/spec.json',encoding='utf-8'))}; pre='p-' if K=='poster' else 'i-'; st=set(S['stand_in_captions'])
     for f in glob.glob(B+'/*.dc.html'):
         n=os.path.basename(f)[:-8]
         if slug(n) in done: F[n]=sha(f)
