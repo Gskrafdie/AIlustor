@@ -10,6 +10,7 @@
     "AtTheTable": "e4eec57bcfdef9711fc96a6a13e998953aad77a34494ffbd74cb0d333000a69d",
     "Badr": "66c5fae65a14710e138e1755ecbffaaea30d1c1e7207d6f9bd995bd1d2ce370f",
     "Basmala114": "9bf76b4e48a05e7efb2f8f1d08413536dbe8f8d01ed489615ba9619e27281aab",
+    "BeAndItIs": "bc9ad977558466c961321da874d519afdc875c1c41164905fe7fcea03d931a16",
     "Bee": "f4e733d1d58b6a57196c0c69e89dc8f51bdc54dbc292ede502428bccea75dd3b",
     "BeforeSleep": "22d3f8590d134e1063428f052b9489f056d71464650dc14931e88f3d7131dd24",
     "Birds": "32dc14e46211a97f6a4fb66ceb7d684b67f24880446c419ab998224c33c76d68",
@@ -18,7 +19,9 @@
     "BlessedOlive": "31c15a36047dadde86f62e9be91a7944651d505bcdc011845badebc111b69e3d",
     "BothWorlds": "e88b4e6c84c2b0055942789bfd3d076c33dd4400e87331d90c5bb025399d40e3",
     "BreakTheFast": "0fd8a5a969e1d8bb2b1bd5fd115e70aa488d9316f261cac5ad821f53e37fa665",
+    "ButItsTrue": "85c1c5b8a305e5a87eae7ddebbbe79902fccf4f03ba983e9d25f2d7c8a9b7876",
     "Camel": "c092478ffd45dd9e4132cc09f1b736435c884c9d74840c95bbec10bc03feaba2",
+    "CantDecide": "a27f69c6bfd77ff14e163ed5e20d4d61353f4b0de1c20c96bca75b86a5d1d8e0",
     "Caravan": "3c487e5f57f99d8a83e9e42fe2e4ba81775d5ee426d85ad91786543d1b9fb214",
     "CharityNoMoney": "343b2af7686bf8015a8d673c7555852853c1e2bf7a81c4a2e1b0a04fed1f482f",
     "ClimbingTheSky": "619d791316ac3ff9fb6bc31031187c8863110061dfc524fffd5cb37c46ea1733",
@@ -29,6 +32,7 @@
     "Counted100": "6743432f9ac1f4a72cf8fa9485bff7f0aa9a0256eac1594b1e4abae2904fff4f",
     "Crow": "a12c0d5d976d3475b1cafae62bfcafb7ae047d354849a11b0292dc3c069d0120",
     "DeepSea": "21bee5a6a98b43b8bfa74bce0b4ef34520bc4fc222883cca66e40280f8c293fa",
+    "DidHeJoke": "d85635d387b1973f1234e513c49bcdb625828dc5dbd9a8b7600afc4d1db66f4a",
     "DistressDua": "259ce2c65fd0d68049eaac955dd1457fb40dcdde8345a18307dad8cf3be731d9",
     "DreamFulfilled": "06af92910a7e178002096c06ace8ff0333d5f2ce4a1be06dd233e8c12b547717",
     "EightRefuges": "dfdc16bbc76f670e7e33d495957fa50a386dace0c445a1b67d20d6491308098f",
@@ -40,6 +44,7 @@
     "FiftyToFive": "b5247d5673297f5ce099b052bc1f7a475bec4069647c662577f7d2c39f970016",
     "Fingertips": "e38fb78953c618cfb32cbcfa01a4d843893aa29115ba33bc5aced1e2e12cf6f9",
     "FirstRevelation": "a8c2e4fdd67f18ccd7135a0b97da7f5ccc2a1e3d54d321f640d7c45e6a75a6b9",
+    "FiveRulings": "cb38dfbb2b21e3c3d4d08c36f67859a27ae7fd7434c90117f332813e2dd4407a",
     "ForParents": "05dd61a287cb001de4fa084ee0ceeb5a7ba245801b3bf8ebf420bb187d6cacf2",
     "ForTheJourney": "88f99e40bdbdf318f6449e428bbdaca6e3e8c26a7f714a4ad958f38a48c9c7c2",
     "FridayBest": "64c4201f5cfed6647957ceda2e6dc2c02cdbf084cb2b6aac74674deed0871a94",
@@ -68,11 +73,13 @@
     "LikeTheBirds": "5fd6b0135dab0135d2fb386764c2cbb192af19d38870362a9f777311dac054bc",
     "LongestToShortest": "dd82c8c6611a423ed79abe6251a60dd586e849e0b20384eb0f9dc5554f47d9d3",
     "LookBelow": "768adbfbb5be314e63f44e56647ce9735440eca1fe6978d57b540ecfdbea14aa",
+    "LostTheBest": "4c7f8c287c15224204d1c55f375ba384b2258cad678109ab442e045956b8d08b",
     "Main": "19fa8d816a792a3879b6f7c012045b856942ecb2c8c8f5a91d51c59e53001c36",
     "MercyToAnimals": "02239a85d8c69a6583117e5160ff7cc8ab088cc31d690a4fab8d1ce1bc0b7e68",
     "Milk": "b691da10d3be48fef7d56efe241f2b80c51c40d323947c4242705e95df64db86",
     "Miswak": "ed9bce774f4fee4f2311bcdbe49f4d0c8a5b67991a99009d0a51777126a9bb40",
     "MondayThursday": "95fd103402584eded9c8a20f7b2da9f551c9da770da7aadb4d86fd2f9529b613",
+    "MoonPhases": "0bfc2e078761b91dea3c8d02496da831bc143690becd8fb0ed46ca4e79b089c2",
     "Mosquito": "1cd2215f76e126d54964b732b81281e5490207deb8915deff0f1103802751e7a",
     "MountainRoots": "2bce25415d97caa48a6dca7d6d1c2ffc9d95115de313da65e6d490e5ac4d38f6",
     "MountainsInTheSky": "062bb2f0527490721559f256bc33f1913e6ea3b7a0e5eea24085eb43d31bf67d",
@@ -87,6 +94,7 @@
     "OpeningLetters": "f446595404cf352b9a97c2e26fb9ce128e3d17cd8bdd36816a6c91457a00bbf7",
     "OurLord": "05762a558d3bf27a42e104ee129e233d915ce93df8a20cb8f7a6ee4fd99e7d8a",
     "OutTheDoor": "66e87bec4b9326a3a34b2dbd4ee31f65dc47a09e878907ba2376422e26cce009",
+    "OverYourChildren": "eb9b6e3fe900474f0abc3c7f3e92136adf141e3e42afffb3638a32070518636e",
     "Palm": "b46837d4a2383797fa5646b7fc3975d09a95c884789829130639c5f94d891660",
     "PardonOverlook": "79126abd512146876ef032ce4aeed8d50fc2ac0cf02623bd1d2e3b4c1dcea9d9",
     "Patience": "5fbdc482c2b4927e743a4c70fff92a054b5163d9e2c418c4af23ec246a0cf28c",
@@ -116,6 +124,8 @@
     "Talbinah": "a708554c129a0d28b11612313a5b48409d9aa65897b32e59960d7ef315a5c206",
     "TheElephant": "74e3a0a97ebda7f0461fbc3832235360fdbafa5a421a1fe4e8b66ce4e104ed2f",
     "TheHijrah": "c9ea7de0517482c69fbffcd0c47f2a02dc85e54665a41ed858000b6c46499a91",
+    "TheNeighbour": "0a3db45e5dd7b3816484a23ad562e85e75ffc31d83ed3ae2ac06aef7d34b4bd4",
+    "TheyAskYou": "2e141f50e5909024e041a704c5d9d6f51fb3acecda0f75c16294f28d1a738dd0",
     "ThreeBreaths": "fe330c7c2fe9d5173a2e4219a64242cd7118effc2ea8cd709b30693071f2c2de",
     "ThreeCreations": "63fd001c42e80455d234a3c32647383be748228644d2b0327084db95578a5839",
     "TruthSavedHim": "22697f24129cd49e42118aa6cf2150c629d5afd0b21856171ba1f3713b1e361e",
@@ -131,11 +141,13 @@
     "WhenItRains": "4d1c39fe6208b1069871d5627dd1f911f4e6761df5ebb708db32292bbc745ff4",
     "WhenYouSneeze": "3873b1540da4c044f036e354d2f9763886b92174206e33af8389b93edf2676e8",
     "WhoIsCalled": "b933751478dc79cd6a75d4236393925a97ed6a7a7c688a8aae480211e7d1cadd",
+    "WhoReceivesZakah": "85a0f70384671f25bcb427eca35c1627ee8aabad64996e98709bac8ef047b736",
     "WillYouNotReason": "e43986e237ff1636c52e92b668af534cde8fdb5f1f3e8b73d107d3b7aca3bccf",
+    "YouBeganInTheDark": "f500da67211c2edd12eeb0e48025fa86faaed94b449cc97faabb4c77b502cfc6",
     "Yunus": "28ed2949ea6f330a1d045cb7dcf4d15a469621001c26a6014a38bb6cd672506a",
     "Zawal": "f23ce26d0631f59da0bc40d4f2a17767855d43ab1eda972d68318378dc216326"
    },
-   "version": "1798151552-1aca"
+   "version": "1798184506-1fa4"
   },
   "poster": {
    "files": {
@@ -159,6 +171,8 @@
     "NoEye": "b5e847c270cab3a948982739197d06d2dc36243bb76e80257ada6b2ff7f853be",
     "OpenChest": "5bf405b55b80bc7e2739f9eb951669192f24e69a6a9de347e0c9a08a3eac4033",
     "Palm": "6c3634cdaa196f1c4343462853fd0f2c8a31cdce8e1e52ac6505c9c3ec437fb1",
+    "Qiblah": "79b08655dd032b57d307828093ce7b77103da61e894dcd6d62f0328d813fce5c",
+    "R10": "4fc442cbcbcf6182883099ee95306af584685e3df9f0ffe9fff9da7cd9d0d0ef",
     "R5": "6c43b5496ff3e9c63df6ff62c444c6489339e92cfae6084449481ff80de3574e",
     "R6": "0cae46e54da319058894f3a8fb1fdacb001d0b23340c08ca9df2edbb3d2dc496",
     "R7": "e13550f75b619b7d444f0bb4a7510b6ee53937dbd016cfc274b04fe0ab516946",
@@ -171,9 +185,10 @@
     "Sleep": "9303e4ad531aa00195a3c261ac8af3b4fc1c908814be9d875a1c4eda9df24dd8",
     "Space": "bd97e22ff347d337b5888d29f007f9d276bcb676177bfe7a9331a44fc117cf1b",
     "Spider": "6ab750c061bde4f8f245dc411721ff290df1f76adc1e68b204644d03b3d7cf2a",
-    "Water": "258253632630deb5c237a855d6c69c1e918e6319e917f6946f6f22ad6383eb7e"
+    "Water": "258253632630deb5c237a855d6c69c1e918e6319e917f6946f6f22ad6383eb7e",
+    "Yunus": "1afc4e0465987859db12231665a143cdc67dc37aa11a0e3ecfdf21b1d84912f5"
    },
-   "version": "1798151406-c256"
+   "version": "1798175569-70a9"
   }
  },
  "drive_reels": {
@@ -330,5 +345,21 @@
    "2026-12-23T14:54:00.875Z"
   ]
  },
- "stand_in_captions": []
+ "stand_in_captions": [
+  "i-be-and-it-is",
+  "i-but-its-true",
+  "i-cant-decide",
+  "i-did-he-joke",
+  "i-five-rulings",
+  "i-lost-the-best",
+  "i-moon-phases",
+  "i-over-your-children",
+  "i-the-neighbour",
+  "i-they-ask-you",
+  "i-who-receives-zakah",
+  "i-you-began-in-the-dark",
+  "p-qiblah",
+  "p-r10",
+  "p-yunus"
+ ]
 }
