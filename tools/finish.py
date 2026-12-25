@@ -39,7 +39,7 @@ for i in L:
 <link rel="icon" href="../../icon.svg" type="image/svg+xml"><meta name="theme-color" content="#0c0c0e">
 <script>location.replace('../../#{i['id']}')</script>
 <style>body{{margin:0;background:#0c0c0e;color:#f5f2ec;font:16px/1.6 system-ui,sans-serif}}main{{max-width:600px;margin:auto;padding:24px}}img{{width:100%;height:auto;border-radius:18px}}a{{color:inherit}}</style></head>
-<body><main><img src="../../o/{i['id']}.jpg" width="600" height="750" alt="{E(t)}"><h1>{E(t)}</h1><p>{E(sub)}</p>{body}<p><a href="../../#{i['id']}">Open in the AIlustor library</a></p></main></body></html>
+<body><main><img src="../../o/{i['id']}.jpg" width="600" height="750" alt="{E(t)}"><h1>{E(t)}</h1><p>{E(sub)}</p>{body}<p><a href="../../#{i['id']}">Open in the AIlustor library</a></p><p>More on Instagram: <a href="https://www.instagram.com/algo._.graphics/">@algo._.graphics</a></p></main></body></html>
 ''')
 r=open(D+'README.md').read(); open(D+'README.md','w').write(re.sub(r'^\d+ pieces,',f'{len(L)} pieces,',r,flags=re.M))
 mb=sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(D) if '.git' not in a.split(os.sep) for f in fs)/1e6
