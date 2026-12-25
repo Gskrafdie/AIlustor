@@ -15,9 +15,9 @@ def h(p):
     with open(p,'rb') as fh: return hashlib.sha256(fh.read()).hexdigest()[:8]
 bad=[i['id'] for i in L if not more.get(i['id'],{}).get('cap')]
 if bad: sys.exit(f'no caption: {bad}. Every piece needs its caption before it goes in.')
-v={f'{d}/{f}':h(D+f'{d}/{f}') for d in 'timr' for f in sorted(os.listdir(D+d)) if f!='p.html'}
+v={f'{d}/{f}':h(D+f'{d}/{f}') for d in 'timrh' if os.path.isdir(D+d) for f in sorted(os.listdir(D+d)) if f!='p.html'}
 for i in L:                                                    # nothing may point at a file that is not there
-    need=[f"t/{i['h'][0]}.webp"]+([f"m/{i['au']}.mp3",f"r/{i['s']}-{i['n']//10}.json"] if i['k']=='reel' else [f"i/{i['id']}.jpg"])
+    need=[f"t/{i['h'][0]}.webp"]+([f"m/{i['au']}.mp3",f"r/{i['s']}-{i['n']//10}.json"] if i['k']=='reel' else [f"i/{i['id']}.jpg"]+([f"h/{i['id']}.jpg"] if i.get('hb') else []))
     lost=[f for f in need if f not in v]
     if lost: sys.exit(f"{i['id']}: missing {lost}")
 j=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
@@ -96,4 +96,6 @@ with open(D+'README.md',encoding='utf-8') as fh: r=fh.read()
 with open(D+'README.md','w',encoding='utf-8') as fh: fh.write(re.sub(r'^\d+ pieces,',f'{len(L)} pieces,',r,flags=re.M))
 mb=sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(D) if '.git' not in a.split(os.sep) for f in fs)/1e6
 print(len(L),'pieces,',round(mb),'MB of the 1000 MB a GitHub Pages site may hold'+f' ({drawn} cards drawn)')
+soft=[i['id'] for i in L if i['k']!='reel' and not i.get('hb')]
+if soft: print('NOTE not at full resolution yet, draw these from their boards with boards.py make and add them again:',soft)
 if mb>850: print('NOTE the site is nearly full: tell the user before adding more')

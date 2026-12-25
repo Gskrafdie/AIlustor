@@ -104,10 +104,15 @@ for p in spec:
     else:
         assert k in('poster','info'),k; im=Image.open(p['image']).convert('RGB')
         if abs(im.width/im.height-.8)>.004: sys.exit(f'{i}: the image must be 4:5, this is {im.size}')
-        if im.width<2160: warn.append(f'{i}: only {im.width}px wide; render the board at 2160 x 2700 instead of enlarging it')
+        if im.width<4320: warn.append(f'{i}: only {im.width}px wide, so it has no full-resolution version for zooming; draw the board at 4320 x 5400')
+        hb=0; hf=D+f'h/{i}.jpg'
+        if im.width>=4320:                                     # the version for zooming in and for downloads
+            os.makedirs(D+'h',exist_ok=True); (im if im.size==(4320,5400) else im.resize((4320,5400),Image.LANCZOS)).save(hf,quality=90,subsampling=0,progressive=True,optimize=True); hb=os.path.getsize(hf); out.append(f'h/{i}.jpg')
+        elif os.path.exists(hf): os.remove(hf)                 # never leave the old picture behind a corrected one
         if im.size!=(2160,2700): im=im.resize((2160,2700),Image.LANCZOS)
         im.save(D+f'i/{i}.jpg',quality=90,subsampling=0,progressive=True,optimize=True); out.append(f'i/{i}.jpg')
         old=by.get(i); it=dict(id=i,k=k,n=old['n'] if old else 1+max([q['n'] for q in L if q['k']==k] or [0]),t=t,ref=p.get('ref',''),src=p.get('src',''),a=tint(im),b=os.path.getsize(D+f'i/{i}.jpg')); x=p.get('text','')
+        if hb: it['hb']=hb
         if k=='info': assert p['cat'] in CATS,p['cat']; it['c']=p['cat']
     if not it['src']: warn.append(f'{i}: no sources given')
     if i in by: warn.append(f'{i} was already in the library: replaced'); it['h']=by[i]['h']; L[L.index(by[i])]=it
