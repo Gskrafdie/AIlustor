@@ -6,8 +6,8 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.al
 const put=async(name,key,res)=>{if(!res||!res.ok||res.type!=='basic')return;try{const c=await caches.open(name);await c.put(key,res)}catch{}};
 // newest first, kept copy if the network fails, returns 5xx, or takes too long
 async function newest(e,req,key,wait){
-  const net=fetch(req,{cache:'no-cache'}).then(r=>{if(r.status>=500)throw 0;e.waitUntil(put(APP,key,r.clone()));return r});
-  net.catch(()=>{});
+  const net=fetch(req,{cache:'no-cache'}).then(r=>{if(r.status>=500)throw 0;return r});
+  e.waitUntil(net.then(r=>put(APP,key,r.clone())).catch(()=>{}));     // asked for now, not when a slow answer lands: by then the browser may have closed the event
   const kept=()=>caches.match(key);
   try{return await Promise.race([net,new Promise((_,no)=>setTimeout(()=>no(0),wait))])}
   catch{return await kept()||net}
@@ -20,7 +20,7 @@ async function keptFirst(e,req,url){
     if(url.pathname.includes('/i/')){const big=(await c.keys()).filter(k=>k.url.includes('/i/'));for(const k of big.slice(0,Math.max(0,big.length-KEEP)))await c.delete(k)}}catch{}})())}
   return r;
 }
-async function both(e,req){const hit=await caches.match(req),net=fetch(req).then(r=>{e.waitUntil(put(APP,req,r.clone()));return r});if(hit){net.catch(()=>{});e.waitUntil(net);return hit}return net}
+async function both(e,req){const net=fetch(req);e.waitUntil(net.then(r=>put(APP,req,r.clone())).catch(()=>{}));return await caches.match(req)||net}
 // a reel's sound that was kept on this device, in the pieces a player asks for
 async function sound(q){
   const k=await caches.match(q.url);if(!k)return fetch(q);const r=/bytes=(\d+)-(\d*)/.exec(q.headers.get('range')||'');if(!r)return k;

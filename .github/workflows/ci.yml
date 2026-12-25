@@ -25,6 +25,7 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check sw.js
+          node --input-type=module --check < tools/x.src.js
           node -e "
             const fs = require('fs'), vm = require('vm');
             for (const file of ['index.html', 'r/p.html']) {
