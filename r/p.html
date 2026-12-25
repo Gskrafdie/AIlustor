@@ -1,4 +1,10 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Reel</title><style>html{background:transparent}</style></head><body><script>
 // opens one reel out of its bundle: p.html#qp-69 reads qp-6.json
-(async()=>{const id=location.hash.slice(1),m=id.match(/^([a-z]+)-(\d+)$/);if(!m)return;const b=await(await fetch(m[1]+'-'+Math.floor(m[2]/10)+'.json'+location.search)).json();if(!b[id])return;document.open();document.write(b[id]);document.close()})();
+// and keeps it light: a phone only has room for so many full-size layers, and past that it leaves parts of the picture out.
+// Words that aren't showing take no room, words that are still share one layer, and only what is moving gets its own.
+const LEAN=()=>{const R=renderAt,A=[...document.querySelectorAll('.a')],S=new Map();let plain=false;
+  for(const q of['sky','bg','glow']){const e=document.getElementById(q);if(e&&e.tagName!=='CANVAS')e.style.willChange='transform'}
+  window.renderAt=t=>{R(t);if(plain)return;for(const e of A){const o=+e.style.opacity,s=o<=0?0:o<1?1:2;if(S.get(e)!==s){S.set(e,s);e.style.visibility=s?'':'hidden';e.style.willChange=s===1?'transform,opacity':'auto'}}};
+  addEventListener('message',e=>{if(e.data?.x&&e.source===parent&&!plain){plain=true;for(const e of A)e.style.visibility=e.style.willChange=''}},true);renderAt(.01)};
+(async()=>{const id=location.hash.slice(1),v=new URLSearchParams(location.search).get('v'),m=id.match(/^([a-z]+)-(\d+)$/);if(!m)return;const b=await(await fetch(m[1]+'-'+Math.floor(m[2]/10)+'.json'+(v?'?v='+v:''))).json();if(!b[id])return;document.open();document.write(b[id].replace('</body>',()=>'<script>('+LEAN+')()<\/script></body>'));document.close()})();
 </script></body></html>
