@@ -3,7 +3,7 @@
   finish.py DIR            DIR is the clone of github.com/Gskrafdie/AIlustor
 Gives every file version its own address (so nobody sees an old copy), draws the share card (link preview) and writes the page
 of each piece, and updates the count in README.md. Safe to run again: unchanged pieces come out identical."""
-import hashlib,html,json,os,re,shutil,sys
+import datetime,hashlib,html,json,os,re,shutil,sys
 from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cards import card
 D=os.path.abspath(sys.argv[1])+'/'; URL='https://gskrafdie.github.io/AIlustor/'
@@ -37,7 +37,11 @@ with open(NF,'w',encoding='utf-8') as fh: fh.write('{\n'+',\n'.join(json.dumps(k
 for i in L:
     w=[k for k in N if k[0]!='_' and i['id'] in N[k]]; i.pop('w',None)
     if w: i['w']=w
-with open(D+'library.json','w',encoding='utf-8') as fh: fh.write('{"updated":"%s","v":%s,"items":[\n'%(lib['updated'],j(v))+',\n'.join(j(x) for x in L)+'\n]}')
+v['more.json']=h(D+'more.json')                                # the captions count as a change too
+out=lambda:'{"updated":"%s","v":%s,"items":[\n'%(lib['updated'],j(v))+',\n'.join(j(x) for x in L)+'\n]}'
+with open(D+'library.json',encoding='utf-8') as fh: was=fh.read()
+if out()!=was: lib['updated']=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')   # devices keep a copy and compare this date
+with open(D+'library.json','w',encoding='utf-8') as fh: fh.write(out())
 def lead(c):
     lines=[x.strip() for x in c.split('\n') if x.strip()]
     p=[x for x in lines if not re.match(r'[^A-Za-z]*[\u0600-\u06ff]',x)]

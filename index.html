@@ -500,7 +500,7 @@ let heard=0;function opened(i){clearTimeout(heard);heard=setTimeout(async()=>{if
 async function menuSync(b){b.classList.add('on');const n=L.length;await sync(false,true);await wait(350);b.classList.remove('on');if($('mt'))$('mt').textContent=late?`${plural(late,'new piece')}. Close this and tap “${late} new”`:L.length>n?plural(L.length-n,'new piece')+' added':navigator.onLine===false?'You’re offline':'You have the latest library'}
 function capSheet(i){const c=more?.[i.id]?.cap,done=more&&moreVer===updated;
   sheet(XH(tx(i.t),tx(meta(i)))+`<div class="btns">${c?`<button data-c="${esc(i.id)}">Copy caption</button>`:''}<button data-e="${esc(i.id)}">Export</button></div><div class="cap">${c?tx(c):done?'This piece doesn’t have a caption yet.':'Loading…'}</div><div><p class="hint" style="margin:0 0 8px">Sources on the piece</p>${srcs(i)}</div>`,'Caption and sources');
-  const tok=sheetTok;if(!done)getMore().then(()=>{if(sh.open&&sheetTok===tok)capSheet(i)})}
+  const tok=sheetTok;if(!done)getMore().then(()=>{if(moreVer===updated&&sh.open&&sheetTok===tok)capSheet(i)})}
 
 /* ---------- needs ---------- */
 const NEED={forgiveness:'Forgiveness',worry:'Worry and fear',hope:'Hope',patience:'Patience',money:'Rizq and money',trust:'Trust in Allah',gratitude:'Gratitude',family:'Family',hurt:'Hurt by someone'};
@@ -837,7 +837,7 @@ function info(i){
   ${cap?`<div><h4>Caption</h4><div id="cap">${tx(cap)}</div></div>`:done?'<div><h4>Caption</h4><p>This piece doesn’t have a caption yet.</p></div>':'<div><h4>Caption</h4><p style="color:var(--dim)">Loading…</p></div>'}
   <div><h4>Sources on the piece</h4>${srcs(i)}</div>
   <div><h4>Quality</h4><p>${i.k==='reel'?`Drawn live at your screen’s own resolution, up to 2160 × 3840. ${mmss(i.d)} long.`:'2160 × 2700, double the Instagram size.'}</p></div>`;
-  $('info').scrollTop=0;if(!done)getMore().then(()=>cur===i&&more&&info(i));
+  $('info').scrollTop=0;if(!done)getMore().then(()=>cur===i&&moreVer===updated&&info(i));
 }
 $('info').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shut')return v.classList.remove('det');const a=b.dataset.a;
   if(a==='out')exporter([cur]);else{const c=more?.[cur?.id]?.cap;if(c)copy(c,'Caption copied')}};
