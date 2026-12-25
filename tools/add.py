@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Add finished pieces to the AIlustor library.
+  add.py DIR SPEC.json
+DIR holds the live copies of library.json, more.json, f/fonts.css, and, when they exist, the reel bundles
+(r/<series>-<ep//10>.json) and the newest thumbnail sheet (t/<n>.webp) that SKILL.md says to fetch.
+Writes the changed files into DIR and prints the list to publish. Nothing is uploaded from here."""
+import base64,colorsys,datetime,hashlib,html,io,json,os,re,sys,threading,http.server,functools
+from PIL import Image
+D=os.path.abspath(sys.argv[1])+'/'; spec=json.load(open(sys.argv[2])); W,H=600,750
+SER={'qp':('Qur’an patterns',.168),'ramadan':('100 days till Ramadan',.15),'rooted':('Rooted',.14)}
+CATS={'science','studies','patterns','morale','dua','sunnah','ramadan'}
+KNOWN={'2b0c24d310':'../m/dawn.jpg','49f27ee23b':'../m/sky.jpg'}            # the shared backgrounds, already in the library at 2x
+lib=json.load(open(D+'library.json')); more=json.load(open(D+'more.json')); L=lib['items']; by={i['id']:i for i in L}; out=[]; warn=[]
+for d in 'imrtf': os.makedirs(D+d,exist_ok=True)
+def tint(im):
+    z=im.convert('RGB').resize((48,60),Image.BOX).tobytes(); px=[z[k:k+3] for k in range(0,len(z),3)]; a=[0,0,0]; w=0
+    for p in px:
+        p=[v/255 for v in p]; mx,mn=max(p),min(p); k=((mx-mn)/(mx+1e-6))**1.5*mx+1e-4; w+=k
+        for c in range(3): a[c]+=p[c]*k
+    h,l,s=colorsys.rgb_to_hls(*[v/w for v in a]); return '#%02x%02x%02x'%tuple(round(v*255) for v in colorsys.hls_to_rgb(h,min(max(l,.30),.42),min(max(s,.22),.55)))
+def slim(p,i):
+    """a full reel page -> a light one that shares the library's fonts and backgrounds, and takes its clock from the player"""
+    h=open(p['html'],encoding='utf-8').read(); css=open(D+'f/fonts.css').read() if os.path.exists(D+'f/fonts.css') else ''
+    norm=lambda b:tuple((re.search(k+r'\s*:\s*([^;}]+)',b) or [0,''])[1].replace('"',"'").replace(' ','').strip("'").upper() for k in('font-family','font-style','font-weight','unicode-range'))
+    have={norm(b) for b in re.findall(r'@font-face\s*\{.*?\}',css,re.S)}; add=[]
+    for b in re.findall(r'@font-face\s*\{.*?\}',h,re.S):
+        if norm(b) in have: continue
+        have.add(norm(b)); m=re.search(r'base64,([A-Za-z0-9+/=]+)',b)
+        if not m: continue
+        n=1+max([int(x) for x in re.findall(r'url\((\d+)\.woff2\)',css+''.join(add))] or [-1]); open(D+f'f/{n:02d}.woff2','wb').write(base64.b64decode(m[1])); out.append(f'f/{n:02d}.woff2'); add.append(re.sub(r'url\([^)]*\)',f'url({n:02d}.woff2)',re.sub(r'\s+',' ',b)))
+    if add: open(D+'f/fonts.css','w').write(css+'\n'+'\n'.join(add)); out.append('f/fonts.css')
+    h=re.sub(r'@font-face\s*\{.*?\}\s*','',h,flags=re.S); n=[0]
+    m=re.search(r'data:audio/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=]+)',h)
+    if p.get('mp3'): b=open(p['mp3'],'rb').read()
+    elif m: b=base64.b64decode(m[1])
+    else: sys.exit(f"{i}: no sound found; give \"mp3\"")
+    if not(b[:3]==b'ID3' or b[0]==255 and b[1]>=224): sys.exit(f'{i}: the sound must be an MP3 (convert with ffmpeg -b:a 192k)')
+    open(D+f'm/{i}.mp3','wb').write(b); out.append(f'm/{i}.mp3'); h=re.sub(r'new Audio\((["\'])data:audio/[^"\']*\1\)','new Audio()',h); h=re.sub(r'data:audio/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+','',h)
+    def img(m):
+        b=base64.b64decode(m[2]); k=hashlib.sha1(b).hexdigest()[:10]
+        if k in KNOWN: return KNOWN[k]
+        n[0]+=1; f=f'm/{i}-{n[0]}.'+{'jpeg':'jpg'}.get(m[1],m[1]); open(D+f,'wb').write(b); out.append(f); return '../'+f
+    h=re.sub(r'data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)',img,h)
+    h=re.sub(r"ui\.addEventListener\('click', ?play\);",'',h); h=re.sub(r"addEventListener\('keydown'[^\n]*\n",'\n',h)
+    if 'renderAt' not in h or not re.search(r'const DURATION\s*=\s*[\d.]+',h): sys.exit(f'{i}: not a renderAt(t) reel page with a DURATION')
+    pre='''<script>/* sharp canvases: draw at the screen's own resolution */
+for(const c of document.querySelectorAll('canvas[width="1080"]')){const k=Math.min(2,Math.max(1,Math.min(innerWidth/1080,innerHeight/1920)*devicePixelRatio));c.style.width='1080px';c.style.height='1920px';c.width=1080*k;c.height=1920*k;c.getContext('2d').scale(k,k)}</script>
+'''
+    post='''<script>/* the library player drives the clock */
+addEventListener('message',e=>{const m=e.data||{};if(typeof m.t==='number')renderAt(Math.min(m.t,DURATION));if(m.x&&e.source===parent){const s=document.createElement('script');s.src='../x.js';document.head.append(s)}});
+Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,4000))]).then(()=>{renderAt(.01);parent.postMessage({reel:document.documentElement.dataset.id,d:DURATION},'*')});</script>
+'''
+    j=h.rfind('<script'); h=h[:j]+pre+h[j:]; h=h.replace('</body>',post+'</body>').replace('<style>','<link rel="stylesheet" href="../f/fonts.css">\n<style>#ui{display:none!important}',1); h=re.sub(r'<html[^>]*>',f'<html lang="en" data-id="{i}">',h,count=1)
+    b=h[h.find('<body'):h.rfind('<script>/* sharp')]; b=re.sub(r'<svg[\s\S]*?</svg>','',b); b=re.sub(r'<br\s*/?>',' ',b); b=re.sub(r'</?(span|i|b|em|strong)\b[^>]*>','',b); t=[re.sub(r'\s+',' ',x).strip() for x in html.unescape(re.sub(r'<[^>]+>','\n',b)).split('\n')]
+    return h,float(re.search(r'const DURATION\s*=\s*([\d.]+)',h)[1]),' '.join(dict.fromkeys(x for x in t if x and not x.startswith(('Tap to play','Space ='))))[:1600]
+def cover(i,s,full):
+    """the hook as it stands just before it leaves, cut 4:5 for the thumbnail; also checks the page runs clean"""
+    from playwright.sync_api import sync_playwright
+    class Q(http.server.SimpleHTTPRequestHandler):
+        def log_message(s,*a): pass
+    srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=D)); threading.Thread(target=srv.serve_forever,daemon=True).start()
+    with sync_playwright() as p:
+        b=p.chromium.launch(args=['--force-color-profile=srgb']); g=b.new_context(viewport={'width':540,'height':960},device_scale_factor=2).new_page(); er=[]
+        g.on('pageerror',lambda e:er.append(str(e)[:160])); g.on('response',lambda r:er.append(r.url) if r.status>=400 and 'favicon' not in r.url and not re.search(r'/m/(sky|dawn)\.jpg|/f/',r.url) else 0)
+        g.goto(f'http://127.0.0.1:{srv.server_port}/r/_.html'); g.evaluate('document.fonts.ready'); g.wait_for_timeout(700)
+        g.goto('file://'+full); g.add_style_tag(content='#ui{display:none!important}'); g.evaluate('document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0))))'); g.wait_for_timeout(300)   # the full page has its fonts inside, so the thumbnail is set in the right type
+        t=g.evaluate("Math.min(...[...document.querySelectorAll('.a[data-out]')].map(e=>+e.dataset.out))-.35"); g.evaluate(f'renderAt({t})'); g.wait_for_timeout(150); im=Image.open(io.BytesIO(g.screenshot())).convert('RGB')
+        odd=g.evaluate("[...document.querySelectorAll('#stage *')].filter(e=>getComputedStyle(e).display!=='none'&&!e.closest('.a')&&!e.querySelector('.a')&&!e.matches('canvas,img,#glow,#shade')).map(e=>e.tagName+'#'+e.id+'.'+e.className).slice(0,5)"); b.close(); srv.shutdown()
+    if er: sys.exit(f'{i}: the page has errors: {er[:3]}')
+    if odd: warn.append(f'{i}: these layers are not .a, canvas, img, #glow or #shade, so MP4 export would miss them: {odd}')
+    w,h=im.size; cw=.874*w; y=SER[s][1]*h; return im.crop((round((w-cw)/2),round(y),round((w+cw)/2),round(y+cw*1.25))),round(t,2)
+tiles=[]
+for p in spec:
+    k=p['kind']; t=p['title'].replace("'",'’')
+    if k=='reel':
+        s,n=p['series'],int(p['ep']); i=f'{s}-{n}'; assert s in SER,s
+        h,d,x=slim(p,i); open(D+'r/_.html','w').write(h); im,c=cover(i,s,os.path.abspath(p['html'])); os.remove(D+'r/_.html'); f=f'r/{s}-{n//10}.json'
+        B=json.load(open(D+f)) if os.path.exists(D+f) else {}
+        if not B and any(q['k']=='reel' and q['s']==s and q['n']//10==n//10 and q['id']!=i for q in L): sys.exit(f'fetch {f} from the artifact first, or its other episodes would be lost')
+        B[i]=h; open(D+f,'w').write('{\n'+',\n'.join(json.dumps(a)+':'+json.dumps(b,ensure_ascii=False) for a,b in B.items())+'\n}'); out.append(f)
+        it=dict(id=i,k=k,s=s,n=n,t=t,d=d,au=i,src=p.get('src',''),a=tint(im),p=c)
+    else:
+        assert k in('poster','info'),k; i=('p-' if k=='poster' else 'i-')+re.sub(r'[^a-z0-9]+','-',p['id'].lower()).strip('-'); im=Image.open(p['image']).convert('RGB')
+        if abs(im.width/im.height-.8)>.004: sys.exit(f'{i}: the image must be 4:5, this is {im.size}')
+        if im.width<2160: warn.append(f'{i}: only {im.width}px wide; render the board at 2160 x 2700 instead of enlarging it')
+        if im.size!=(2160,2700): im=im.resize((2160,2700),Image.LANCZOS)
+        im.save(D+f'i/{i}.jpg',quality=90,subsampling=0,progressive=True,optimize=True); out.append(f'i/{i}.jpg')
+        old=by.get(i); it=dict(id=i,k=k,n=old['n'] if old else 1+max([q['n'] for q in L if q['k']==k] or [0]),t=t,ref=p.get('ref',''),src=p.get('src',''),a=tint(im),b=os.path.getsize(D+f'i/{i}.jpg')); x=p.get('text','')
+        if k=='info': assert p['cat'] in CATS,p['cat']; it['c']=p['cat']
+    if not it['src']: warn.append(f'{i}: no sources given')
+    if i in by: warn.append(f'{i} was already in the library: replaced'); it['h']=by[i]['h']; L[L.index(by[i])]=it
+    else: L.append(it)
+    by[i]=it; tiles.append((it,im.resize((W,H),Image.LANCZOS))); more[i]={q:v for q,v in(('x',x),('cap',p.get('caption','').strip())) if v}
+# thumbnails: six to a sheet; fill the newest sheet first
+used={}
+for q in L:
+    if q.get('h'): used.setdefault(q['h'][0],set()).add(q['h'][1])
+S={}
+def sheet(n):
+    if n not in S:
+        f=D+f't/{n}.webp'
+        if n in used and not os.path.exists(f): sys.exit(f'fetch t/{n}.webp from the artifact first')
+        S[n]=Image.open(f).convert('RGB') if n in used else Image.new('RGB',(W*3,H*2))
+    return S[n]
+last=max(used) if used else 0
+for it,im in tiles:
+    if not it.get('h'):
+        while True:
+            free=[k for k in range(6) if k not in used.get(last,set())]
+            if free: break
+            last+=1
+        sheet(last); it['h']=[last,free[0]]; used.setdefault(last,set()).add(free[0])
+    n,k=it['h']; sheet(n).paste(im,((k%3)*W,(k//3)*H))
+for n,im in S.items(): im.save(D+f't/{n}.webp',quality=86,method=5); out.append(f't/{n}.webp')
+lib['updated']=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+open(D+'library.json','w').write('{"updated":"%s","items":[\n'%lib['updated']+',\n'.join(json.dumps({a:b for a,b in x.items() if b!=''},ensure_ascii=False,separators=(',',':')) for x in L)+'\n]}')
+open(D+'more.json','w').write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for k,v in more.items())+'\n}')
+out=list(dict.fromkeys(out))+['library.json','more.json']
+for w in warn: print('NOTE',w)
+print(len(L),'pieces'); print(json.dumps([{'as':f,'path':D+f} for f in out]))

@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""Finish the public site after pieces were added or replaced.
+  finish.py DIR            DIR is the clone of github.com/Gskrafdie/AIlustor
+Gives every file version its own address (so nobody sees an old copy), writes the link preview picture and page
+of each piece, and updates the count in README.md. Safe to run again: unchanged pieces come out identical."""
+import hashlib,html,json,os,re,shutil,sys
+from PIL import Image
+D=os.path.abspath(sys.argv[1])+'/'; URL='https://gskrafdie.github.io/AIlustor/'
+SER={'qp':'Qur’an patterns','ramadan':'100 days till Ramadan','rooted':'Rooted'}
+lib=json.load(open(D+'library.json')); more=json.load(open(D+'more.json')); L=lib['items']; E=lambda s:html.escape(s,quote=True)
+h=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()[:8]
+bad=[i['id'] for i in L if not more.get(i['id'],{}).get('cap')]
+if bad: sys.exit(f'no caption: {bad}. Every piece needs its caption before it goes in.')
+v={f'{d}/{f}':h(D+f'{d}/{f}') for d in 'timr' for f in sorted(os.listdir(D+d)) if f!='p.html'}
+for i in L:                                                    # nothing may point at a file that is not there
+    need=[f"t/{i['h'][0]}.webp"]+([f"m/{i['au']}.mp3",f"r/{i['s']}-{i['n']//10}.json"] if i['k']=='reel' else [f"i/{i['id']}.jpg"])
+    lost=[f for f in need if f not in v]
+    if lost: sys.exit(f"{i['id']}: missing {lost}")
+j=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+open(D+'library.json','w').write('{"updated":"%s","v":%s,"items":[\n'%(lib['updated'],j(v))+',\n'.join(j(x) for x in L)+'\n]}')
+def lead(c):
+    p=[x.strip() for x in c.split('\n')]; p=[x for x in p if x and not re.match(r'[^A-Za-z]*[\u0600-\u06ff]',x)]
+    o=p[0]+(' '+p[1] if len(p[0])<70 and len(p)>1 and not re.match('Sources|•|—',p[1]) else ''); return o if len(o)<200 else o[:197].rsplit(' ',1)[0]+'…'
+os.makedirs(D+'o',exist_ok=True); os.makedirs(D+'p',exist_ok=True); sheets={}; ids={i['id'] for i in L}
+for f in os.listdir(D+'o'): f[:-4] in ids or os.remove(D+'o/'+f)
+for f in os.listdir(D+'p'): f in ids or shutil.rmtree(D+'p/'+f)
+for i in L:
+    n,k=map(int,i['h']); im=sheets.get(n) or sheets.setdefault(n,Image.open(f'{D}t/{n}.webp').convert('RGB'))
+    im.crop((k%3*600,k//3*750,k%3*600+600,k//3*750+750)).save(f"{D}o/{i['id']}.jpg",quality=84,progressive=True)
+    t=i['t']; sub=f"{SER[i['s']]}, episode {i['n']}" if i['k']=='reel' else i.get('ref') or 'AIlustor library'; cap=more[i['id']]['cap']; d=lead(cap); u=f"{URL}p/{i['id']}/"
+    body=''.join(f'<p>{E(x)}</p>' for x in cap.split('\n') if x.strip()); os.makedirs(D+f"p/{i['id']}",exist_ok=True)
+    open(D+f"p/{i['id']}/index.html",'w').write(f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{E(t)} · AIlustor library</title>
+<meta name="description" content="{E(d)}">
+<link rel="canonical" href="{u}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="AIlustor library"><meta property="og:title" content="{E(t+' · '+sub)}"><meta property="og:description" content="{E(d)}">
+<meta property="og:url" content="{u}"><meta property="og:image" content="{URL}o/{i['id']}.jpg?v={h(D+'o/'+i['id']+'.jpg')}"><meta property="og:image:width" content="600"><meta property="og:image:height" content="750"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml"><meta name="theme-color" content="#0c0c0e">
+<script>location.replace('../../#{i['id']}')</script>
+<style>body{{margin:0;background:#0c0c0e;color:#f5f2ec;font:16px/1.6 system-ui,sans-serif}}main{{max-width:600px;margin:auto;padding:24px}}img{{width:100%;height:auto;border-radius:18px}}a{{color:inherit}}</style></head>
+<body><main><img src="../../o/{i['id']}.jpg" width="600" height="750" alt="{E(t)}"><h1>{E(t)}</h1><p>{E(sub)}</p>{body}<p><a href="../../#{i['id']}">Open in the AIlustor library</a></p></main></body></html>
+''')
+r=open(D+'README.md').read(); open(D+'README.md','w').write(re.sub(r'^\d+ pieces,',f'{len(L)} pieces,',r,flags=re.M))
+mb=sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(D) if '.git' not in a.split(os.sep) for f in fs)/1e6
+print(len(L),'pieces,',round(mb),'MB of the 1000 MB a GitHub Pages site may hold')
+if mb>850: print('NOTE the site is nearly full: tell the user before adding more')
