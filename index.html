@@ -38,8 +38,9 @@ img{display:block;max-width:100%}
 <style>
 #glow{position:absolute;inset:0 0 auto;height:min(1100px,130vh);z-index:-1;pointer-events:none}
 .top{display:flex;align-items:center;gap:10px 20px;padding:calc(16px + var(--st)) var(--gut) 10px}
-.who{margin-inline-end:auto}.who .abl{margin-inline-start:2px;padding-inline-end:8px;color:rgba(255,255,255,.88)}@media(max-width:345px){.who .abl{display:none}}.top h1{font-size:20px;letter-spacing:-.01em;line-height:1.2}.who a{display:inline-block;color:var(--dim);font-size:14px;line-height:1.2;text-decoration:none;padding:4px 12px 10px 0;margin-bottom:-10px}.who a:hover{color:#fff}
+.who{margin-inline-end:auto}.top h1{font-size:20px;letter-spacing:-.01em;line-height:1.2}.who a{display:inline-block;color:var(--dim);font-size:14px;line-height:1.2;text-decoration:none;padding:4px 12px 10px 0;margin-bottom:-10px}.who a:hover{color:#fff}
 .top h1 button{min-height:44px}
+.rt{display:flex;align-items:center;gap:10px}#me{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 1.500px rgba(233,197,130,.5);transition:transform .14s var(--out),box-shadow .2s}#me:active{transform:scale(.94)}#me svg,.mk svg{display:block;width:100%;height:100%}@media(hover:hover){#me:hover{box-shadow:0 0 0 2px #e9c582}}
 .sync{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--glass);font-size:13px;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--glass);font-size:15px;white-space:nowrap}.pill.w{background:#fff;color:#111;font-weight:500}.pill svg{width:18px;height:18px}
 .sync svg{width:16px;height:16px}.sync.on svg{animation:spin .9s linear infinite}
@@ -50,19 +51,20 @@ nav button{padding:0 6px;display:grid;place-items:center;align-content:center;ga
 nav svg,.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current]{color:#fff}nav .dk{display:none}
 nav svg{width:25px;height:25px;stroke-width:1.6}nav g{transition:opacity .16s linear}nav .f{fill:currentColor;opacity:0}nav [aria-current] .f{opacity:1}nav [aria-current] .o{opacity:0}
-main{padding-bottom:calc(var(--nav) + 40px)}
+main{min-height:62vh}.ap main{padding-bottom:calc(var(--nav) + 40px)}
+#ft{padding:64px var(--gut) calc(var(--nav) + 44px);display:grid;justify-items:center;text-align:center}#ft::before{content:'';width:min(100%,560px);height:1px;background:var(--line);margin-bottom:44px}.mk{width:62px;height:62px}#ft b{font-weight:500;font-size:18px;margin-top:14px}#ft p{color:var(--dim);font-size:15px;margin-top:2px}#ft .pill{margin-top:18px;min-height:48px;padding:0 24px;border-radius:24px}.fl{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;margin-top:10px}.fl>*{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;color:rgba(255,255,255,.82);text-decoration:none}@media(hover:hover){.fl>*:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}}.w #ft,.ap #ft{display:none}
 @media(min-width:900px){
   body{--nav:0px}
   nav{position:static;order:2;display:flex;height:auto;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;gap:4px}
   nav button{min-height:44px;padding:0 16px;border-radius:22px;font-size:15px}
   nav svg,nav .po{display:none}nav .dk{display:block}nav [aria-current]{background:rgba(255,255,255,.14)}
-  .top .who{margin-inline-end:20px}.sync{order:3;margin-inline-start:auto}
+  .top .who{margin-inline-end:20px}.rt{order:3;margin-inline-start:auto}
 }
 </style>
 <div id="glow" aria-hidden="true"><b></b><b></b></div>
 <header class="top">
-  <div class="who"><h1><button id="home">AIlustor library</button></h1><a href="https://www.instagram.com/algo._.graphics/" target="_blank" rel="noopener" aria-label="@algo._.graphics on Instagram">@algo._.graphics</a><a class="abl" href="#about">About</a></div>
-  <button class="sync" id="sync" aria-label="Check for new pieces"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-3.6L4 9M4 4v5h5M4 13a8 8 0 0 0 14.6 3.6L20 15M20 20v-5h-5"/></svg><span id="syncT">Loading</span></button>
+  <div class="who"><h1><button id="home">AIlustor library</button></h1><a href="https://www.instagram.com/algo._.graphics/" target="_blank" rel="noopener" aria-label="@algo._.graphics on Instagram">@algo._.graphics</a></div>
+  <div class="rt"><button class="sync" id="sync" hidden aria-label="Check for new pieces"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-3.6L4 9M4 4v5h5M4 13a8 8 0 0 0 14.6 3.6L20 15M20 20v-5h-5"/></svg><span id="syncT">Loading</span></button><button id="me" aria-label="About, Instagram and sharing" aria-haspopup="dialog"><svg viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="512" cy="512" r="512" fill="#2a1f14"/><g transform="translate(512 512) scale(.84) translate(-512 -512)" fill="none" stroke-linejoin="round" stroke="#e9c582"><path stroke-width="40" d="M512 140L621 249H775V403L884 512L775 621V775H621L512 884L403 775H249V621L140 512L249 403V249H403z"/><path d="M452 402v220l184-110z" fill="#e9c582" stroke-width="26"/></g></svg></button></div>
   <nav id="nav" aria-label="Sections"></nav>
 </header>
 
@@ -87,8 +89,7 @@ main{padding-bottom:calc(var(--nav) + 40px)}
 @media(min-width:680px){.today{grid-template-columns:minmax(0,460px) minmax(0,520px);gap:20px clamp(28px,4.500vw,64px);justify-content:center;align-items:start;padding-top:22px}.today .hd1{grid-column:1/-1}}
 @media(min-width:900px){.tr{display:grid;gap:34px}.need{gap:20px 14px}.need button{font-size:15px}.sneed .need{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-width:1000px}.time{max-width:560px}}
 .tr{display:grid;gap:30px}
-.end{padding:34px var(--gut) 0;max-width:calc(1044px + 2*var(--gut));margin:auto}.end .ln{padding:12px;border-radius:20px;background:var(--glass)}.end .tb{width:76px;aspect-ratio:4/3;border-radius:12px;background-size:cover;background-position:center}
-.ab{padding:0 max(24px,var(--gut)) 0;max-width:1080px;margin:auto}.abp{position:absolute;inset:0 0 auto;width:100%;height:calc(300px + var(--st));object-fit:cover;z-index:-1;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}@media(max-width:899px){.abp{filter:brightness(.7)}.ap .who a{color:#fff}.ap .sync{background:rgba(0,0,0,.34)}}
+.ab{padding:0 max(24px,var(--gut)) 0;max-width:1080px;margin:auto}.abp{position:absolute;inset:0 0 auto;width:100%;height:calc(300px + var(--st));object-fit:cover;z-index:-1;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}@media(max-width:899px){.abp{filter:brightness(.7)}.ap .who a{color:#fff}}
 .letter{padding-top:min(178px,38vw)}.letter h2{font-size:32px;margin-bottom:22px}.letter p{font-size:19px;line-height:1.65;margin-bottom:20px;text-wrap:pretty}.letter .sg{color:#eeb3bd;text-decoration:none;font-size:18px;display:inline-block;padding:8px 0}
 .ab .ar{font-size:1.15em;line-height:1}.how{padding-top:62px}.how>h2,.chk>h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.015em}.how>p,.chk>p{color:rgba(255,255,255,.76);margin-top:10px;max-width:56ch}
 .how ol{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:38px}.how h3{font-size:20px;margin-bottom:5px}.how li p{color:#c9c4bb;max-width:52ch;text-wrap:pretty}
@@ -119,6 +120,7 @@ main{padding-bottom:calc(var(--nav) + 40px)}
 .card small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
 </style>
 <main id="view" tabindex="-1" style="outline:0"><div class="wait" aria-hidden="true"><span></span></div></main>
+<footer id="ft" hidden><span class="mk"><svg viewBox="0 0 1024 1024" aria-hidden="true"><circle cx="512" cy="512" r="512" fill="#2a1f14"/><g transform="translate(512 512) scale(.84) translate(-512 -512)" fill="none" stroke-linejoin="round" stroke="#e9c582"><path stroke-width="40" d="M512 140L621 249H775V403L884 512L775 621V775H621L512 884L403 775H249V621L140 512L249 403V249H403z"/><path d="M452 402v220l184-110z" fill="#e9c582" stroke-width="26"/></g></svg></span><b>Made by @algo._.graphics</b><p>Checked, sourced, and free to share</p><button class="pill" data-h="about">About this library</button><div class="fl"><a href="https://www.instagram.com/algo._.graphics/" target="_blank" rel="noopener">Instagram</a><a href="https://ig.me/m/algo._.graphics" target="_blank" rel="noopener">Report a mistake</a><button data-site>Share</button></div></footer>
 
 <style>
 .page{padding:18px var(--gut) 0}
@@ -141,7 +143,7 @@ main{padding-bottom:calc(var(--nav) + 40px)}
 .wall .card:nth-child(12n+1),.wall .card:nth-child(12n+8){grid-column:span 2;grid-row:span 2}.wall .card:nth-child(12n+8){grid-column:2/4}
 @media(min-width:900px){.wall{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}.wall .card:nth-child(12n+8){grid-column:span 2}}
 #feed{height:calc(100vh - var(--nav) - var(--hd,0px));height:calc(100dvh - var(--nav) - var(--hd,0px));overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;outline:0}
-.w main{padding-bottom:0}.w #glow{position:fixed;height:100%}@media(max-width:899px){.w .top{padding:0}.w .who,.w .sync{display:none}}
+.w main{padding-bottom:0;min-height:0}.w #glow{position:fixed;height:100%}@media(max-width:899px){.w .top{padding:0}.w .who,.w .rt{display:none}}
 .fs{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden}
 .fs:not(.lobby){padding-top:max(10px,var(--st))}
 .fb{flex:1;min-height:0;container-type:size;display:grid;place-items:center;position:relative}.fb .pic,.fb .film{border-radius:14px;cursor:pointer}.fb .pic{box-shadow:0 24px 60px -30px #000}
@@ -154,7 +156,7 @@ main{padding-bottom:calc(var(--nav) + 40px)}
 .hm{text-align:center;display:grid;justify-items:center;gap:5px;padding:14px 0 16px;flex:none}.hm h2{font-size:clamp(23px,3vw,34px)}.hm p{color:rgba(255,255,255,.76);font-size:14px}.hm .go{margin-top:8px}.hm .pr{width:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:6px}.hm .pr i{display:block;height:100%;border-radius:2px;background:#fff}
 .srs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:none;width:100%;max-width:640px;margin:auto}.srs button{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:var(--glass);font-size:14px;line-height:1.25}.srs .tb{width:44px;border-radius:9px}.srs small{display:block;font-size:13px;color:var(--dim)}@media(max-width:560px){.srs button{display:block;padding:10px 10px 11px;font-size:13px}.srs .tb{display:none}}
 .dn{align-self:center;min-height:50px;font-size:14px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:8px;flex:none}.dn svg{width:18px;height:18px}
-@media(max-width:345px){.top h1{font-size:18px;white-space:nowrap}.sync{padding:0 11px}.srs small{display:none}}
+@media(max-width:345px){.fl{gap:0}.fl>*{padding:0 8px;font-size:13px}.top h1{font-size:18px;white-space:nowrap}.sync{padding:0 11px}.srs small{display:none}}
 /* a phone on its side: the piece takes the height, everything else stands beside it */
 @media(max-height:520px) and (min-width:520px){
 :root{--nav:calc(46px + var(--sb))}.top{padding-top:calc(8px + var(--st))}
@@ -165,7 +167,7 @@ main{padding-bottom:calc(var(--nav) + 40px)}
 .msg{color:var(--dim);max-width:46ch;padding:8px 0 40px}
 .msg button{color:#fff;text-decoration:underline;text-underline-offset:4px;min-height:44px}
 #pk{position:fixed;inset:auto 0 calc(var(--nav) + 12px);margin:auto;width:max-content;max-width:calc(100% - 24px);z-index:21;display:flex;align-items:center;gap:8px;padding:8px;border-radius:32px;background:rgba(38,38,42,.9);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.1);transform:translateY(calc(100% + var(--nav) + 30px));visibility:hidden;transition:transform .32s var(--sheet),visibility .32s}
-.pick #pk{transform:none;visibility:visible}.pick main{padding-bottom:calc(var(--nav) + 120px)}
+.pick #pk{transform:none;visibility:visible}.pick #ft{padding-bottom:calc(var(--nav) + 130px)}
 #pk b{font-weight:500;font-size:15px;padding:0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}#pk .rb{width:44px;height:44px;background:rgba(255,255,255,.1)}#pk [disabled]{opacity:.4;pointer-events:none}
 @media(min-width:900px){#pk{bottom:28px}}
 .pick #toast{bottom:calc(var(--nav) + 92px)}
@@ -252,6 +254,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-size:14px;color:var(-
 .pg{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.pg i{display:block;height:100%;background:#f5f2ec;transform-origin:left;transform:scaleX(0);border-radius:4px}
 .wh{display:grid;gap:8px}.wh button{width:100%}
 .sh.t{height:min(86dvh,760px)}.shb .find{margin:0}.sl{display:grid;gap:2px;margin:0 -10px}.sl button{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 14px 0 10px;border-radius:14px;font-size:16px}.sl button:active,.sl [aria-pressed=true]{background:rgba(255,255,255,.12)}@media(hover:hover){.sl button:hover{background:rgba(255,255,255,.08)}}.sl i{font-style:normal;font-size:13px;color:var(--dim);width:30px;text-align:end;font-variant-numeric:tabular-nums}.sl span{flex:1}.sl small{color:var(--dim);font-size:14px}
+.mh{display:flex;align-items:center;gap:14px}.mh .mk{width:54px;height:54px;flex:none}.mh>div{flex:1}.mh h3{font-size:22px!important}.mh p{color:var(--dim);font-size:14px;margin-top:3px}.mn{display:grid;gap:2px;margin:-6px -10px 0}.mn>*{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 10px;border-radius:16px;color:inherit;text-decoration:none;line-height:1.35;font-size:17px;transition:background-color .15s}.mn>*:active{background:rgba(255,255,255,.1)}@media(hover:hover){.mn>*:hover{background:rgba(255,255,255,.07)}}.mn .ic{width:25px;height:25px;flex:none}.mn small{display:block;font-size:14px;color:var(--dim)}.rb.on svg{animation:spin .9s linear infinite}
 .shb .cap{white-space:pre-wrap;font-size:15px;line-height:1.65;unicode-bidi:plaintext;overflow-wrap:anywhere}.cap .run{font-size:1.45em;line-height:1.95}
 </style>
 <section id="v" role="dialog" aria-modal="true" aria-label="Viewer" hidden>
@@ -338,13 +341,13 @@ async function sync(loud,quiet){
     } else if(loud&&!late) toast('You have the latest library');
     label();
   }catch{
-    $('syncT').textContent=L.length?L.length+' pieces':'Try again';
+    $('syncT').textContent=L.length?L.length+' pieces':'Try again';if(!L.length)$('sync').hidden=false;
     if(!L.length) view.innerHTML='<div class="page"><h2>The library didn’t load</h2><p class="msg">Check your connection, then <button onclick="document.getElementById(\'sync\').click()">try again</button>.</p></div>';
     else if(loud) toast('Can’t reach the library right now');
   }
   $('sync').classList.remove('on');
 }
-const label=()=>{$('syncT').textContent=late?late+' new':plural(L.length,'piece');$('sync').classList.toggle('hot',!!late);$('sync').setAttribute('aria-label',late?`Show ${plural(late,'new piece')}`:'Check for new pieces')};
+const label=()=>{$('sync').hidden=!late;$('ft').hidden=!L.length;$('syncT').textContent=late?late+' new':plural(L.length,'piece');$('sync').classList.toggle('hot',!!late);$('sync').setAttribute('aria-label',late?`Show ${plural(late,'new piece')}`:'Check for new pieces')};
 const getMore=()=>moreP||(moreP=fetch(bust('more.json',encodeURIComponent(updated)),{cache:'no-cache'}).then(r=>r.json()).then(j=>{more=j;blurb();return j}).catch(()=>{moreP=null;return {}}));
 $('sync').onclick=()=>{if(!late)return sync(true);late=0;label();if(picking)pick(false);route.v='';if(tab==='')route();else location.hash='home';spot.home=0;scrollTo({top:0})};
 addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>60000)sync(false,true);if(document.hidden){pause();feedPause()}else newDay()});
@@ -383,15 +386,26 @@ const to=(t,f,s)=>(t||'home')+(f?'/'+f:'')+(s?'/~'+s:'');
 let scope=[];                                                                      // what the sūrah list counts: this page, before the sūrah filter
 function suraSheet(){
   const s=suf[tab]||0,n=new Map();scope.forEach(i=>suras(i).forEach(x=>n.set(x,(n.get(x)||0)+1)));const a=[...n].sort((x,y)=>x[0]-y[0]);
-  sheet(XH('Browse by sūrah',a.length?`${plural(a.length,'sūrah')} on this page. A piece appears under every sūrah it quotes or cites.`:'Nothing here quotes a sūrah yet.')+(a.length?`<div class="find"><input id="sq" type="search" placeholder="Al-Kahf or 18" aria-label="Find a sūrah" autocomplete="off" spellcheck="false" enterkeyhint="search"></div><div class="sl" id="sl"></div>`:''),'Browse by sūrah');
+  sheet(XH('Browse by sūrah',a.length?`${plural(a.length,'sūrah')} on this page. A piece appears under every sūrah it quotes or cites.`:'Nothing here quotes a sūrah yet.')+(a.length?`<div class="find"><input id="sq" type="search" placeholder="Al-Kahf or 18" aria-label="Find a sūrah" autocomplete="off" spellcheck="false" enterkeyhint="search"></div><div class="sl" id="sl"></div>`:''),'Browse by sūrah',a.length>8);
   if(!a.length)return;const q=$('sq'),draw=()=>{const w=fold(q.value).trim(),h=a.filter(([k])=>!w||fold(SURA[k]).replace(/-/g,' ').includes(w.replace(/-/g,' '))||String(k).startsWith(w));
     $('sl').innerHTML=(s&&!w?`<button data-s="0"><i></i><span>All sūrahs</span></button>`:'')+(h.map(([k,c])=>`<button data-s="${k}" aria-pressed="${k===s}"><i>${k}</i><span>${SURA[k]}</span><small>${c}</small></button>`).join('')||'<p class="hint" style="padding:0 10px">No piece quotes that sūrah yet.</p>')};
   q.oninput=draw;q.onkeydown=e=>{if(e.key==='Enter')$('sl').querySelector('[data-s]')?.click()};draw();
 }
 const sh=$('sh'),shb=$('shb');
-function sheet(h,name){shb.innerHTML=h;sh.setAttribute('aria-label',name);if(!sh.open)sh.showModal();sh.scrollTop=0}
+function sheet(h,name,tall){sh.classList.toggle('t',!!tall);shb.innerHTML=h;sh.setAttribute('aria-label',name);if(!sh.open){sh.showModal();if(matchMedia('(pointer:coarse)').matches)document.activeElement?.blur?.()}sh.scrollTop=0}
 sh.addEventListener('click',e=>{if(e.target===sh)return sh.close();const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.x==='close')sh.close();else if(b.dataset.s!==undefined){sh.close();const h=to(tab,filt[tab],+b.dataset.s);spot[h]=0;location.replace('#'+h)}else if(b.dataset.c)copy(more[b.dataset.c].cap,'Caption copied');else if(b.dataset.e){sh.close();exporter([by[b.dataset.e]])}});
+  if(b.dataset.x==='close')sh.close();else if(b.dataset.m){const m=b.dataset.m;if(m==='sync')return menuSync(b);sh.close();m==='about'?location.hash='about':shareSite()}else if(b.dataset.s!==undefined){sh.close();const h=to(tab,filt[tab],+b.dataset.s);spot[h]=0;location.replace('#'+h)}else if(b.dataset.c)copy(more[b.dataset.c].cap,'Caption copied');else if(b.dataset.e){sh.close();exporter([by[b.dataset.e]])}});
+const when=()=>{const d=new Date(updated),n=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);return isNaN(d)?'':n<=0?', updated today':n===1?', updated yesterday':`, updated ${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`};
+function menu(){
+  const row=(tag,p,t,d)=>`<${tag}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span>${t}<small>${d}</small></span></${tag.split(' ')[0]}>`;
+  sheet(`<div class="mh"><span class="mk">${$('me').innerHTML}</span><div><h3>AIlustor library</h3><p id="mt">${plural(L.length,'piece')}${when()}</p></div><button class="rb" data-m="sync" aria-label="Check for new pieces">${$('sync').firstElementChild.outerHTML}</button></div><div class="mn">`
+  +row('button data-m="about"','<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.900v.01"/>','About','How each piece is made and checked')
+  +row(`a href="${IG}" target="_blank" rel="noopener"`,'<rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.700"/><path d="M16.500 7.500v.01"/>','@algo._.graphics','Follow on Instagram')
+  +row('a href="https://ig.me/m/algo._.graphics" target="_blank" rel="noopener"','<path d="M5.500 20.500V4.500h12l-2.500 4 2.500 4h-12"/>','Report a mistake','I’ll check it and correct it')
+  +row('button data-m="share"','<path d="M12 15V4M8 7.500L12 3.500l4 4M7 11H5v9h14v-9h-2"/>','Share the library','Send it to someone who needs it')+'</div>','AIlustor library');
+}
+$('me').onclick=()=>{feedPause();menu()};
+async function menuSync(b){b.classList.add('on');const n=L.length;await sync(false,true);await wait(350);b.classList.remove('on');if($('mt'))$('mt').textContent=late?`${plural(late,'new piece')}. Close this and tap “${late} new”`:L.length>n?plural(L.length-n,'new piece')+' added':navigator.onLine===false?'You’re offline':'You have the latest library'}
 function capSheet(i){const c=more?.[i.id]?.cap;if(!more)getMore().then(()=>sh.open&&capSheet(i));
   sheet(XH(tx(i.t),tx(meta(i)))+`<div class="btns">${c?`<button data-c="${esc(i.id)}">Copy caption</button>`:''}<button data-e="${esc(i.id)}">Export</button></div><div class="cap">${c?tx(c):more?'This piece doesn’t have a caption yet.':'Loading…'}</div><div><p class="hint" style="margin:0 0 8px">Sources on the piece</p>${srcs(i)}</div>`,'Caption and sources')}
 
@@ -420,7 +434,7 @@ function home(){
   <div class="tr"><div class="also"><h3>Also for today</h3>${two?ln(two,wd===1||wd===4?two===mt&&'Today is one of the two':''):''}${reel?ln(reel):''}</div>
   ${ram?`<button class="ln ram" data-id="${esc(ram.id)}"><span><b>${R.in?`Ramadan, day ${R.in}`:R.left===1?'Ramadan may begin tomorrow':`About ${R.left} days to Ramadan`}</b><small>${tx(ram.t)}</small></span>${tb(ram)}</button>`:''}
   <div><h3 class="hd" style="margin-bottom:14px">What do you need today?</h3>${needs(daily(Object.keys(NEED).map(id=>({id})),'n').slice(0,6).map(x=>x.id))}</div></div></div>`
-  +shelf('Just added',L.slice(-10).reverse())+`<div class="end"><button class="ln" data-h="about"><span class="tb" style="background-image:url(${at('m/about-road.jpg')})"></span><span><b>About this library</b><small>How each piece is made and checked</small></span></button></div>`;
+  +shelf('Just added',L.slice(-10).reverse());
   const m=view.querySelector('.lead img');m.onload=()=>m.classList.add('in');m.src=at(`i/${top.id}.jpg`);amb(top.a);
 }
 const IG='https://www.instagram.com/algo._.graphics/';
