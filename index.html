@@ -46,10 +46,10 @@ img{display:block;max-width:100%}
 @keyframes spin{to{transform:rotate(1turn)}}
 nav{position:fixed;inset:auto 0 0;z-index:20;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-around;height:var(--nav);padding-bottom:var(--sb);background:rgba(16,16,18,.84);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 1px rgba(255,255,255,.09)}
 @media(prefers-reduced-transparency:reduce){nav,#pk{background:#121214!important}}
-nav button{padding:0 6px;display:grid;place-items:center;align-content:center;gap:4px;font-size:13px;color:var(--dim)}
+nav button{padding:0 6px;display:grid;place-items:center;align-content:center;gap:5px;font-size:12.5px;color:var(--dim);transition:color .16s linear}
 nav svg,.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav [aria-current]{color:#fff}
-nav [aria-current] svg{fill:rgba(255,255,255,.18)}
+nav svg{width:25px;height:25px;stroke-width:1.6}nav g{transition:opacity .16s linear}nav .f{fill:currentColor;opacity:0}nav [aria-current] .f{opacity:1}nav [aria-current] .o{opacity:0}
 main{padding-bottom:calc(var(--nav) + 40px)}
 @media(min-width:900px){
   body{--nav:0px}
@@ -242,7 +242,18 @@ const CAT={science:'Science',studies:'Islamic studies',patterns:'Patterns',moral
 const ABOUT={qp:'What a single word, its order or its repetition in the Qur’an is teaching.',ramadan:'One small step at a time, to be ready before Ramadan arrives.',rooted:'Character and everyday life, from the Qur’an and the Sunnah.',science:'Creation, seen through a verse and what has been measured.',studies:'Key events, terms and people in Islam.',patterns:'Structure and repetition in the Qur’an’s own words.',morale:'For hard days: patience, hope and trust.',dua:'What to say, and when to say it.',sunnah:'Daily habits taught by the Prophet ﷺ.',ramadanx:'Getting ready for the month.'};
 const about=(k,t)=>ABOUT[k==='ramadan'&&t==='infographics'?'ramadanx':k];
 const IC={play:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>',pause:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 4.5h4.2v15H6zM13.800 4.500H18v15h-4.200z"/></svg>',tick:'<u class="tk"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></u>',down:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',again:'<svg class="ic" viewBox="0 0 24 24"><path d="M4 4v5h5M4.600 9A8 8 0 1 1 4 13"/></svg>'};
-const TABS=[['','Home','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['reels','Reels','M7 4h10v16H7zM11 9.500v5l4-2.500z'],['posters','Posters','M5 4h14v16H5zM5 16l4-4 3 3 3-4 4 5'],['infographics','Infographics','M5 4h14v16H5zM9 16v-4M12 16V8M15 16v-6'],['search','Search','M10.500 4a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zM15.500 15.500L20 20']];
+// each section has its own silhouette: a house, a disc, a frame, bars, a glass. The outline fills in when you are there
+const TABS=[
+['','Home','<path d="M3.900 10.900a2 2 0 0 1 .72-1.540l6.100-5.080a2 2 0 0 1 2.560 0l6.100 5.080a2 2 0 0 1 .72 1.540V18.500a2 2 0 0 1-2 2h-3.350v-4.750a2.750 2.750 0 0 0-5.500 0v4.750H5.900a2 2 0 0 1-2-2z"/>',
+ '<path d="M4.620 9.360a2 2 0 0 0-.72 1.540v7.600a2 2 0 0 0 2 2h3.350v-4.750a2.750 2.750 0 0 1 5.500 0v4.750h3.350a2 2 0 0 0 2-2v-7.600a2 2 0 0 0-.72-1.540l-6.100-5.080a2 2 0 0 0-2.560 0z"/>'],
+['reels','Reels','<circle cx="12" cy="12" r="8.600"/><path d="M10.300 9.150v5.700a.4.4 0 0 0 .61.340l4.560-2.850a.4.4 0 0 0 0-.68l-4.560-2.850a.4.4 0 0 0-.61.340z"/>',
+ '<path fill-rule="evenodd" d="M12 3.400a8.600 8.600 0 1 0 0 17.200 8.600 8.600 0 0 0 0-17.200zm-2.400 5.420v6.360a1 1 0 0 0 1.530.85l5.090-3.180a1 1 0 0 0 0-1.700l-5.090-3.180a1 1 0 0 0-1.530.85z"/>'],
+['posters','Posters','<rect x="3.900" y="3.900" width="16.200" height="16.200" rx="3.600"/><path d="M4.400 17.300l4.140-4.500a1.700 1.700 0 0 1 2.480-.02l5.900 6.920M14.300 15.900l1.250-1.330a1.700 1.700 0 0 1 2.480.02l1.950 2.160"/><circle cx="15.400" cy="8.700" r="1.350"/>',
+ '<path stroke="none" fill-rule="evenodd" d="M7.500 3.100h9a4.400 4.400 0 0 1 4.400 4.400v9a4.400 4.400 0 0 1-4.400 4.400h-9a4.400 4.400 0 0 1-4.400-4.400v-9a4.400 4.400 0 0 1 4.400-4.400zM15.600 6.700a1.900 1.900 0 1 0 0 3.800 1.900 1.900 0 0 0 0-3.800zM6.300 16.300c-.44.520-.07 1.300.61 1.300h10.180c.68 0 1.050-.78.61-1.300l-1.830-2.170a.8.8 0 0 0-1.220 0l-1.150 1.360-3.040-3.600a.8.8 0 0 0-1.220 0z"/>'],
+['infographics','Infographics','<rect x="3.900" y="12.400" width="3.200" height="7.700" rx="1.300"/><rect x="10.400" y="3.900" width="3.200" height="16.200" rx="1.300"/><rect x="16.900" y="8.700" width="3.200" height="11.400" rx="1.300"/>',
+ '<g stroke="none"><rect x="3.100" y="11.600" width="4.800" height="9.300" rx="1.900"/><rect x="9.600" y="3.100" width="4.800" height="17.800" rx="1.900"/><rect x="16.100" y="7.900" width="4.800" height="13" rx="1.900"/></g>'],
+['search','Search','<circle cx="10.900" cy="10.900" r="6.900"/><path d="M16 16l4.300 4.300"/>',
+ '<path fill="none" stroke-width="2.700" d="M10.900 4.400a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.800 15.800l4.300 4.300"/>']];
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let L=[],by={},more=null,moreP=null,updated='',fresh=new Set(),tab='',filt={reels:'',infographics:''},old={},q='',ctx=[],cur=null,depth=0,last=0,from=null,auto=false,sel=new Set(),picking=false,lastPick=null;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms)),plural=(n,a,b)=>n+' '+(n===1?a:b||a+'s');
@@ -341,7 +352,8 @@ function route(){
   if($('ex').open)$('ex').close();if(cur)hide();
   const [t0,f0='']=h.split('/'),t=t0==='favourites'||TABS.some(x=>x[0]===t0)?t0:'',f=t in filt&&(t==='reels'?SER:CAT)[f0]?f0:'',moved=t!==tab||!view.firstChild||(t in filt&&f!==filt[t]);
   if(moved&&route.done)spot[here()]=scrollY;tab=t;if(t in filt)filt[t]=f;lastIn[t]=here();
-  $('nav').innerHTML=TABS.map(([k,n,d])=>`<button data-go="${k}" ${k===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
+  if(!$('nav').firstChild)$('nav').innerHTML=TABS.map(([k,n,o,f])=>`<button data-go="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="o">${o}</g><g class="f">${f}</g></svg>${n}</button>`).join('');
+  for(const b of $('nav').children)b.dataset.go===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
   document.title=(tab?(f?(t==='reels'?SER:CAT)[f]:NAME[tab]||'Search')+' · ':'')+'AIlustor library';
   if(!L.length)return;
   if(moved||!route.done||route.v!==updated){tab===''?home():tab==='search'?search():page();if(moved)scrollTo(0,spot[here()]||0);bar1()}
