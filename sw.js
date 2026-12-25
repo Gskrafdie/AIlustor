@@ -2,7 +2,7 @@
 const APP='app-2',PICS='pics-1',KEEP=90,ROOT=new URL('./',self.location).pathname;
 const START=['./','manifest.webmanifest','icon-192.png','library.json','more.json','w/readex-pro-latin-400-normal.woff2','w/readex-pro-latin-ext-400-normal.woff2','w/readex-pro-latin-500-normal.woff2','w/readex-pro-latin-ext-500-normal.woff2','w/amiri-arabic-400-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(START)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==APP&&n!==PICS).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>![APP,PICS,'keep-1','reels-1'].includes(n)).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 const put=async(name,key,res)=>{if(!res||!res.ok||res.type!=='basic')return;try{const c=await caches.open(name);await c.put(key,res)}catch{}};
 // newest first, kept copy if the network fails or takes too long
 async function newest(req,key,wait){
@@ -20,12 +20,23 @@ async function keptFirst(req,url){
   return r;
 }
 async function both(req){const hit=await caches.match(req),net=fetch(req).then(r=>{put(APP,req,r.clone());return r});if(hit){net.catch(()=>{});return hit}return net}
+// a reel's sound that was kept on this device, in the pieces a player asks for
+async function sound(q){
+  const k=await caches.match(q.url);if(!k)return fetch(q);const r=/bytes=(\d+)-(\d*)/.exec(q.headers.get('range')||'');if(!r)return k;
+  const b=await k.blob(),a=+r[1],z=r[2]?Math.min(+r[2],b.size-1):b.size-1;if(a>=b.size)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+b.size}});
+  return new Response(b.slice(a,z+1,'audio/mpeg'),{status:206,headers:{'Content-Type':'audio/mpeg','Content-Range':`bytes ${a}-${z}/${b.size}`,'Content-Length':String(z-a+1),'Accept-Ranges':'bytes'}});
+}
+// the page that plays reels is one file, whichever reel it is asked for
+async function frame(q,key){const k=await caches.match(key);if(k)return k;const r=await fetch(q);put(PICS,key,r.clone());return r}
 self.addEventListener('fetch',e=>{
-  const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(ROOT)||q.headers.has('range'))return;
+  const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(ROOT)||q.headers.has('x-keep'))return;
   const p=u.pathname.slice(ROOT.length);
+  if(p.endsWith('.mp3')&&(self.navigator.onLine===false||!q.headers.has('range')))return e.respondWith(sound(q));
+  if(q.headers.has('range'))return;
   if(q.mode==='navigate'&&(p===''||p==='index.html'))return e.respondWith(newest(q,ROOT,3500));
   if(p==='library.json'||p==='more.json')return e.respondWith(newest(q,ROOT+p,6000));
-  if(p.endsWith('.mp3')||p.startsWith('p/')||p.startsWith('o/'))return;
+  if(p==='r/p.html'&&u.search)return e.respondWith(frame(q,u.pathname+'?p='+u.searchParams.get('p')));
+  if(p.startsWith('p/')||p.startsWith('o/'))return;
   if(u.search&&/^(i|t|m|r)\//.test(p)||p.startsWith('f/')||p.startsWith('w/'))return e.respondWith(keptFirst(q,u));
-  if(/^(x|x-aac)\.js$|^r\/p\.html$|^(icon|maskable|apple).*\.png$|^manifest/.test(p))return e.respondWith(both(q));
+  if(/^(x|x-aac)\.js$|^r\/p\.html$|^m\/(sky|dawn)\.jpg$|^(icon|maskable|apple).*\.png$|^manifest/.test(p))return e.respondWith(both(q));
 });

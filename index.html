@@ -273,7 +273,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-size:14px;color:var(-
 .shb .go{width:100%;min-height:54px;border-radius:27px;margin:0;font-size:16px}.shb .pill{min-height:54px;border-radius:27px;width:100%}
 .pg{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.pg i{display:block;height:100%;background:#f5f2ec;transform-origin:left;transform:scaleX(0);border-radius:4px}
 .wh{display:grid;gap:8px}.wh button{width:100%}
-.sh.t{height:min(86dvh,760px)}.shb .find{margin:0}.sl{display:grid;gap:2px;margin:0 -10px}.sl button{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 14px 0 10px;border-radius:14px;font-size:16px}.sl button:active,.sl [aria-pressed=true]{background:rgba(255,255,255,.12)}@media(hover:hover){.sl button:hover{background:rgba(255,255,255,.08)}}.sl i{font-style:normal;font-size:13px;color:var(--dim);width:30px;text-align:end;font-variant-numeric:tabular-nums}.sl span{flex:1}.sl small{color:var(--dim);font-size:14px}
+.sh.t{height:min(86dvh,760px)}.of{list-style:none;margin:0;padding:0;display:grid;gap:14px}.of li{line-height:1.45;color:rgba(255,255,255,.8);font-size:15px}.of b{display:block;font-weight:500;color:#fff;font-size:16px}.sf{justify-self:center;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.08)}.sf button{min-width:104px;text-align:center}.sc{height:min(43dvh,430px);aspect-ratio:4/5;margin:auto;border-radius:16px;overflow:hidden;background:rgba(255,255,255,.06);display:grid;place-items:center;transition:opacity .2s}.sc.st{aspect-ratio:9/16}.sc img{width:100%;height:100%;object-fit:cover;display:block}.sc p{padding:20px;text-align:center}.sc.wait{opacity:.55}.sc i{width:26px;height:26px;border-radius:50%;border:2.500px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}.sb{display:grid;gap:10px}.sb .btns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.sb .btns button,.sb .btns button:first-child{text-align:center;background:var(--glass);color:inherit;font-weight:400}.sb [disabled]{opacity:.5}.shb .find{margin:0}.sl{display:grid;gap:2px;margin:0 -10px}.sl button{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 14px 0 10px;border-radius:14px;font-size:16px}.sl button:active,.sl [aria-pressed=true]{background:rgba(255,255,255,.12)}@media(hover:hover){.sl button:hover{background:rgba(255,255,255,.08)}}.sl i{font-style:normal;font-size:13px;color:var(--dim);width:30px;text-align:end;font-variant-numeric:tabular-nums}.sl span{flex:1}.sl small{color:var(--dim);font-size:14px}
 .mh{display:flex;align-items:center;gap:14px}.mh .mk{width:54px;height:54px;flex:none}.mh>div{flex:1}.mh h3{font-size:22px!important}.mh p{color:var(--dim);font-size:14px;margin-top:3px}.mn{display:grid;gap:2px;margin:-6px -10px 0}.mn>*{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 10px;border-radius:16px;color:inherit;text-decoration:none;line-height:1.35;font-size:17px;transition:background-color .15s}.mn>*:active{background:rgba(255,255,255,.1)}@media(hover:hover){.mn>*:hover{background:rgba(255,255,255,.07)}}.mn .ic{width:25px;height:25px;flex:none}.mn small{display:block;font-size:14px;color:var(--dim)}.rb.on svg{animation:spin .9s linear infinite}
 .shb .cap{white-space:pre-wrap;font-size:15px;line-height:1.65;unicode-bidi:plaintext;overflow-wrap:anywhere}.cap .run{font-size:1.45em;line-height:1.95}
 </style>
@@ -359,11 +359,11 @@ async function sync(loud,quiet){
       else if(tab==='feed'&&F.n>1){late+=n;route.v=updated}
       else if(!cur){route();if(n)toast(n===1?'1 new piece added':n+' new pieces added');else if(m)toast(plural(m,'piece')+' updated')}else route();
     } else if(loud&&!late) toast('You have the latest library');
-    label();
+    label();keepSoon();
   }catch{
     $('syncT').textContent=L.length?L.length+' pieces':'Try again';if(!L.length)$('sync').hidden=false;
     if(!L.length) view.innerHTML='<div class="page"><h2>The library didn’t load</h2><p class="msg">Check your connection, then <button onclick="document.getElementById(\'sync\').click()">try again</button>.</p></div>';
-    else if(loud) toast('Can’t reach the library right now');
+    else if(loud||navigator.onLine===false&&!sync.said){sync.said=1;toast(navigator.onLine===false?'No internet. What’s kept on this device still opens':'Can’t reach the library right now')}
   }
   $('sync').classList.remove('on');
 }
@@ -414,7 +414,7 @@ function suraSheet(){
 const sh=$('sh'),shb=$('shb');
 function sheet(h,name,tall){sh.classList.toggle('t',!!tall);shb.innerHTML=h;sh.setAttribute('aria-label',name);if(!sh.open){sh.showModal();if(matchMedia('(pointer:coarse)').matches)document.activeElement?.blur?.()}sh.scrollTop=0}
 sh.addEventListener('click',e=>{if(e.target===sh)return sh.close();const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.x==='close')sh.close();else if(b.dataset.m){const m=b.dataset.m;if(m==='sync')return menuSync(b);sh.close();m==='about'?location.hash='about':shareSite()}else if(b.dataset.s!==undefined){sh.close();const h=to(tab,filt[tab],+b.dataset.s);spot[h]=0;location.replace('#'+h)}else if(b.dataset.o){ord[tab]=b.dataset.o;ls.set('ord',ord);sh.close();tab==='search'?find():page();if(scrollY>260)scrollTo(0,0)}else if(b.dataset.c)copy(more[b.dataset.c].cap,'Caption copied');else if(b.dataset.e){sh.close();exporter([by[b.dataset.e]])}});
+  if(b.dataset.x==='close')sh.close();else if(b.dataset.k)cardDo(b);else if(b.dataset.q)offDo(b.dataset.q);else if(b.dataset.m){const m=b.dataset.m;if(m==='sync')return menuSync(b);if(m==='off')return offSheet();sh.close();m==='about'?location.hash='about':shareSite()}else if(b.dataset.s!==undefined){sh.close();const h=to(tab,filt[tab],+b.dataset.s);spot[h]=0;location.replace('#'+h)}else if(b.dataset.o){ord[tab]=b.dataset.o;ls.set('ord',ord);sh.close();tab==='search'?find():page();if(scrollY>260)scrollTo(0,0)}else if(b.dataset.c)copy(more[b.dataset.c].cap,'Caption copied');else if(b.dataset.e){sh.close();exporter([by[b.dataset.e]])}});
 const when=()=>{const d=new Date(updated),n=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);return isNaN(d)?'':n<=0?', updated today':n===1?', updated yesterday':`, updated ${d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}`};
 function menu(){
   const row=(tag,p,t,d)=>`<${tag}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg><span>${t}<small>${d}</small></span></${tag.split(' ')[0]}>`;
@@ -422,9 +422,42 @@ function menu(){
   +row('button data-m="about"','<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 7.900v.01"/>','About','How each piece is made and checked')
   +row(`a href="${IG}" target="_blank" rel="noopener"`,'<rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.700"/><path d="M16.500 7.500v.01"/>','@algo._.graphics','Follow on Instagram')
   +row('a href="https://ig.me/m/algo._.graphics" target="_blank" rel="noopener"','<path d="M5.500 20.500V4.500h12l-2.500 4 2.500 4h-12"/>','Report a mistake','I’ll check it and correct it')
+  +row('button data-m="off"','<path d="M12 4v10M8 10.500l4 4 4-4M5 19.500h14"/>','Without internet','Keep pieces on this device')
   +row('button data-m="share"','<path d="M12 15V4M8 7.500L12 3.500l4 4M7 11H5v9h14v-9h-2"/>','Share the library','Send it to someone who needs it')+'</div>','AIlustor library');
 }
 $('me').onclick=()=>{feedPause();menu()};
+/* no internet: whatever you like, open or choose to keep is stored on this device and opens without a connection */
+const KEEP='keep-1',canKeep=()=>PUB&&'caches' in window&&'serviceWorker' in navigator&&!!navigator.serviceWorker.controller;
+const filesOf=i=>[at(`t/${i.h[0]}.webp`),...i.k==='reel'?['r/p.html?p=2',at(`r/${i.s}-${Math.floor(i.n/10)}.json`),at(`m/${i.au}.mp3`),...i.s==='qp'?[]:[i.s==='rooted'?'m/dawn.jpg':'m/sky.jpg']]:[at(`i/${i.id}.jpg`)]];
+const abs=u=>new URL(u,location.href).href,sizeOf=i=>i.k==='reel'?i.d*24e3:i.b||8e5;
+async function have(only){const s=new Set();for(const n of only?[KEEP]:await caches.keys())for(const r of await(await caches.open(n)).keys())s.add(r.url);return s}
+const isKept=(i,h)=>filesOf(i).every(u=>h.has(abs(u)));
+let KJ=null;const pick1=async u=>{const k=await caches.match(abs(u));if(k)return k;const r=await fetch(u,{headers:{'x-keep':'1'}});if(!r.ok)throw Error('net');return r};      // already here, or fetched once
+async function reelBasics(c,h){const css='f/fonts.css';if(h.has(abs(css)+'#all'))return;const r=await pick1(css),t=await r.clone().text();await c.put(css,r);for(const m of t.matchAll(/url\(["']?([^"')]+)/g)){const u=new URL(m[1],abs(css)).href;if(!h.has(u)){await c.put(u,await pick1(u));h.add(u)}}h.add(abs(css)+'#all')}
+async function keepAll(list,on){                 // one after another, so the page stays quick; anything already here is skipped
+  const J=KJ={off:false},c=await caches.open(KEEP),h=await have(true),all=list.reduce((a,i)=>a+sizeOf(i),0);let got=0;
+  try{if(list.some(i=>i.k==='reel'))await reelBasics(c,h);
+    for(const i of list){if(J.off)return'stopped';for(const u of filesOf(i))if(!h.has(abs(u))){await c.put(u,await pick1(u));h.add(abs(u))}got+=sizeOf(i);on?.(got/all)}return'done'}
+  catch(e){return/quota/i.test(e?.name+e?.message)?'full':'net'}finally{if(KJ===J)KJ=null}}
+async function keepTidy(){if(!canKeep())return;try{    // corrected pieces have a new address: drop their old copies
+  const c=await caches.open(KEEP),live=new Set(L.flatMap(filesOf).map(abs));for(const r of await c.keys())if(/\/(i|t|m|r)\//.test(r.url)&&!live.has(r.url))await c.delete(r)}catch{}}
+const keepList=()=>ls.get('keepall')?L:L.filter(i=>fav.has(i.id));
+let keepT=0;function keepSoon(){clearTimeout(keepT);keepT=setTimeout(async()=>{if(!canKeep()||KJ||navigator.onLine===false||navigator.connection?.saveData)return;const h=await have(true),l=keepList().filter(i=>!isKept(i,h));if(l.length)await keepAll(l);else if(/wifi|ethernet/.test(navigator.connection?.type)||matchMedia('(display-mode:standalone)').matches){const c=await caches.open(KEEP);try{for(const n of new Set(L.map(i=>i.h[0]))){const u=at(`t/${n}.webp`);if(!h.has(abs(u)))await c.put(u,await pick1(u))}}catch{}}keepTidy()},2500)}      // on Wi-Fi the small covers come along too, so every page looks right offline
+async function offSheet(){
+  const top=XH('Without internet','What opens with no connection');if(!canKeep()){sheet(top+`<p style="margin:0">${PUB?'This browser can’t keep pieces for later. Open the library in Chrome or Safari, and add it to your Home Screen.':'This copy needs a connection. The public library can keep pieces on your device.'}</p>`,'Without internet');return}
+  const h=await have(),kept=L.filter(i=>isKept(i,h)),left=L.filter(i=>!isKept(i,h)),R=kept.filter(i=>i.k==='reel').length;
+  sheet(top+`<ul class="of"><li><b>Always</b>Every title and caption, search, your likes and where you stopped</li><li><b>Automatically</b>What you’ve liked, and the pictures and reels you’ve opened lately</li><li><b>Right now</b>${kept.length?`${plural(kept.length-R,'picture')} and ${plural(R,'reel')} open in full`:'Nothing in full yet'}</li></ul>`
+  +(KJ?`<div class="ob"><div class="pg"><i></i></div><p class="hint">Keeping the library. You can carry on browsing.</p></div><button class="pill" data-q="stop">Stop</button>`:left.length?`<div><button class="go" data-q="all">Keep everything, about ${mb(left.reduce((a,i)=>a+sizeOf(i),0))}</button><p class="hint">Best on Wi-Fi. New pieces are added by themselves after that.</p></div>`:'<p style="margin:0">The whole library is on this device.</p>')
+  +(!KJ&&ls.get('keepall')?'<button class="pill" data-q="none">Free up the space</button>':''),'Without internet')}
+async function offDo(k){
+  if(k==='stop'){if(KJ)KJ.off=true;ls.set('keepall',0);KJ=null;toast('Stopped. What’s here stays');return offSheet()}
+  if(k==='none'){ls.set('keepall',0);await caches.delete(KEEP);toast('Space freed. Your likes are kept again as you browse');keepSoon();return offSheet()}
+  navigator.storage?.persist?.().catch(()=>{});ls.set('keepall',1);const h=await have(true),l=L.filter(i=>!isKept(i,h)),p=keepAll(l,f=>{const b=shb.querySelector('.ob .pg i');if(b)b.style.transform=`scaleX(${f})`});await offSheet();const r=await p;
+  if(r!=='stopped')toast(r==='done'?'The whole library is on this device':r==='full'?'This device is out of space. What fitted is kept':'The connection dropped. It carries on next time you open the library');if(sh.open&&shb.querySelector('.ob'))offSheet()}
+addEventListener('offline',()=>toast('No internet. What’s kept on this device still opens'));addEventListener('online',()=>{toast('Back online');sync(false,true);keepSoon()});
+async function offCheck(i){if(navigator.onLine!==false||!PUB||!('caches' in window))return;const h=await have();if(cur===i&&!isKept(i,h))toast(i.k==='reel'?'This reel needs internet the first time':'No internet, so this is the small version')}
+let heard=0;function opened(i){clearTimeout(heard);heard=setTimeout(async()=>{if(cur!==i||!canKeep()||navigator.onLine===false||navigator.connection?.saveData)return;try{    // a reel you stay with is kept too, up to 25 of them
+  const c=await caches.open('reels-1'),h=await have(),b=await caches.open(KEEP);await reelBasics(b,h);for(const u of filesOf(i))if(!h.has(abs(u)))await c.put(u,await pick1(u));const s=(await c.keys()).filter(r=>/\.mp3/.test(r.url));for(const r of s.slice(0,Math.max(0,s.length-25)))await c.delete(r)}catch{}},8000)}
 async function menuSync(b){b.classList.add('on');const n=L.length;await sync(false,true);await wait(350);b.classList.remove('on');if($('mt'))$('mt').textContent=late?`${plural(late,'new piece')}. Close this and tap “${late} new”`:L.length>n?plural(L.length-n,'new piece')+' added':navigator.onLine===false?'You’re offline':'You have the latest library'}
 function capSheet(i){const c=more?.[i.id]?.cap;if(!more)getMore().then(()=>sh.open&&capSheet(i));
   sheet(XH(tx(i.t),tx(meta(i)))+`<div class="btns">${c?`<button data-c="${esc(i.id)}">Copy caption</button>`:''}<button data-e="${esc(i.id)}">Export</button></div><div class="cap">${c?tx(c):more?'This piece doesn’t have a caption yet.':'Loading…'}</div><div><p class="hint" style="margin:0 0 8px">Sources on the piece</p>${srcs(i)}</div>`,'Caption and sources')}
@@ -574,7 +607,7 @@ let fav=new Set(ls.get('fav')||[]),fcol=null;
 const favs=()=>[...fav].reverse().map(i=>by[i]).filter(Boolean);
 const heart=()=>{view.querySelectorAll('.hb').forEach(b=>b.setAttribute('aria-pressed',fav.has(b.dataset.love)));if(cur){$('heart').setAttribute('aria-pressed',fav.has(cur.id));$('heart').setAttribute('aria-label',fav.has(cur.id)?'Remove from Liked':'Like')}};
 addEventListener('storage',e=>{if(e.key==='fav'&&!fcol){fav=new Set(ls.get('fav')||[]);heart();if(tab==='liked'&&!cur&&!picking&&route.done)page()}});
-async function love(i){const on=!fav.has(i.id);if(!fcol)fav=new Set(ls.get('fav')||[...fav]);on?fav.add(i.id):fav.delete(i.id);ls.set('fav',[...fav]);heart();if(on&&PUB&&!/Firefox/.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{});toast(on?'Added to Liked':'Removed from Liked');if(!cur&&tab==='liked')page();
+async function love(i){const on=!fav.has(i.id);if(!fcol)fav=new Set(ls.get('fav')||[...fav]);on?fav.add(i.id):fav.delete(i.id);ls.set('fav',[...fav]);heart();if(on&&PUB&&!/Firefox/.test(navigator.userAgent))navigator.storage?.persist?.().catch(()=>{});toast(on?'Added to Liked':'Removed from Liked');if(on)keepSoon();if(!cur&&tab==='liked')page();
   if(fcol)try{on?await fcol.doc(i.id).set({at:Date.now()}):await fcol.doc(i.id).delete()}catch{toast('That like is only saved on this device')}}
 if(window.claude?.use)Promise.all([claude.use('db'),claude.use('user')]).then(async([db,user])=>{const me=db&&user&&await user.id();if(!me)return;const col=db.collection('data/users/'+me);let first=true;
   col.onSnapshot(s=>{if(s.metadata?.fromCache)return;fcol=col;const d=s.docs.map(x=>[x.id,x.data()?.at||0]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
@@ -690,6 +723,7 @@ function show(i){
 }
 let fullT=0;const full=(on,wait=0)=>{clearTimeout(fullT);if(on&&wait)fullT=setTimeout(()=>{if(cur?.k==='reel')document.body.classList.add('full')},wait);else document.body.classList.toggle('full',on)};
 function enter(i){
+  offCheck(i);if(i.k==='reel')opened(i);
   full(i.k==='reel',document.body.classList.contains('full')?0:520);
   cur=i;amb(i.a);Z={s:1,x:0,y:0};ready=false;frame=null;cancelAnimationFrame(raf);v.classList.remove('bare');$('big').classList.remove('on');
   const R=i.k==='reel';$('seek').hidden=$('pp').hidden=!R;$('vt').innerHTML=tx(i.t);$('vm').innerHTML=tx(meta(i));heart();capline(i);
@@ -767,13 +801,56 @@ const toggle=()=>au.paused&&!(want&&!ready)?play():pause();
 au.onended=()=>{if(!cur){if(F.fr){try{au.currentTime=0}catch{}feedPlay()}return}want=false;send(1e6);bar(cur?.d||0);if(auto&&cur&&near(1)&&!$('ex').open&&!v.classList.contains('det'))return step(1);pp()};au.onpause=au.onplay=()=>{if(cur)pp()};au.onerror=()=>au.getAttribute('src')&&swap(true);
 // where the host can't jump inside a sound file, play it from memory instead, so scrubbing always works
 au.onloadedmetadata=()=>{if(!(au.seekable.length&&au.seekable.end(0)>=au.duration-.5)&&!au.src.startsWith('blob:'))return swap();if(seek0&&Math.abs(au.currentTime-seek0)>.5)try{au.currentTime=seek0}catch{}seek0=0};
-async function swap(bad){const s=au.getAttribute('src');if(!s?.startsWith('blob:'))try{const b=await(await fetch(s)).blob();if(au.getAttribute('src')!==s)return;const t=seek0||au.currentTime,on=want||F.on||!au.paused;au.src=URL.createObjectURL(b);seek0=t;try{au.currentTime=t}catch{}if(on)(cur?play:feedPlay)();return}catch{}if(bad)toast('The sound didn’t load. Check your connection.')}
+async function swap(bad){const s=au.getAttribute('src');if(!s?.startsWith('blob:'))try{const b=await(await fetch(s)).blob();if(au.getAttribute('src')!==s)return;const t=seek0||au.currentTime,on=want||F.on||!au.paused;au.src=URL.createObjectURL(b);seek0=t;try{au.currentTime=t}catch{}if(on)(cur?play:feedPlay)();return}catch{}if(bad&&navigator.onLine!==false)toast('The sound didn’t load. Check your connection.')}
 $('pp').onclick=toggle;$('scrub').oninput=e=>{const t=e.target.value/1000*cur.d;try{au.currentTime=t}catch{}send(t);bar(t);pp()};
 $('save').onclick=()=>exporter([cur]);$('heart').onclick=()=>love(cur);$('more').onclick=$('vc').onclick=()=>v.classList.toggle('det');$('x').onclick=close;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 // a shared link opens the public site on that piece, with its picture and caption in the preview
 const SITE=document.querySelector('meta[name=site]')?.content||'';
-async function shareSite(){const u=SITE||location.href.split('#')[0];if(PUB&&navigator.share)try{await navigator.share({title:'AIlustor library',url:u});return}catch(e){if(e.name==='AbortError')return}copy(u,'Link copied')}
-async function share(i){const u=SITE?SITE+'p/'+i.id+'/':location.href.split('#')[0]+'#'+i.id;if(PUB&&navigator.share)try{await navigator.share({title:i.t,url:u});return}catch(e){if(e.name==='AbortError')return}copy(u,'Link copied')}
+/* sharing: a card with the piece on it, drawn on this device, and the link */
+const CW=1080,INK='#f5f2ec',FACE='"Readex Pro",Amiri,sans-serif',bare=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const tidy=s=>s.replace(/[\u0600-\u06ff\u0750-\u077f]+/g,' ').replace(/[\u{10000}-\u{10ffff}\u2600-\u27bf\u2b00-\u2bff\ufe0f\u200d]/gu,'').replace(/(^|[\s(])"/g,'$1“').replace(/"/g,'”').replace(/(\p{L})'/gu,'$1’').replace(/\s+/g,' ').replace(/\s+([,.;:!?])/g,'$1').trim();
+function opening(i){const o=[];for(let p of (more?.[i.id]?.cap||'').split('\n').slice(0,4)){p=p.trim();if(!p||/^[^A-Za-z]*[\u0600-\u06ff]/.test(p)||/^(Sources|•|—|#|\d+ days till)/.test(p)){if(o.length)break;continue}
+  p=tidy(p).replace(/\s*\([^()]*\d+:?\d*[^()]*\)/g,'');for(let q of p.match(/[^.!?]+(?:[.!?]+["”’')]*|$)/g)||[]){q=q.trim();if(q&&!q.endsWith(':'))o.push(q)}if(o.length)break}
+  const r=o.filter(q=>bare(q)!==bare(i.t));return r.join(' ').length>30?r:o.length>1?o:[]}
+const picOf=u=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=u});
+const markPic=()=>markPic.p||=(()=>{const g=document.querySelector('.mk svg').cloneNode(true);g.setAttribute('xmlns','http://www.w3.org/2000/svg');g.setAttribute('width',256);g.setAttribute('height',256);return picOf('data:image/svg+xml,'+encodeURIComponent(g.outerHTML))})();
+async function artOf(i){if(i.k!=='reel')try{return{m:await picOf(at(`i/${i.id}.jpg`)),x:0,y:0,w:2160,h:2700}}catch{}const[n,k]=i.h;return{m:await picOf(at(`t/${n}.webp`)),x:k%3*600,y:(k/3|0)*750,w:600,h:750}}
+async function cardPic(i,story){
+  const H=story?1920:1350,c=document.createElement('canvas');c.width=CW;c.height=H;const g=c.getContext('2d'),F=(w,z)=>{g.font=`${w} ${z}px ${FACE}`},rgb=h=>[1,3,5].map(n=>parseInt(h.slice(n,n+2),16)),mix=(a,b,k)=>`rgb(${a.map((v,n)=>Math.round(v*k+b[n]*(1-k)))})`;
+  await getMore().catch(()=>{});const title=tidy(i?i.t:'AIlustor library');await Promise.all([400,500].map(w=>document.fonts.load(`${w} 40px "Readex Pro"`,title+'ḥṣāʿ'))).catch(()=>{});
+  const fan=i?[i]:[daily(of('poster'),'sh')[0],daily(of('info'),'sh')[0],daily(of('reel'),'sh')[0]],A=await Promise.all(fan.map(artOf)),mk=await markPic(),amb=rgb(i?i.a:'#7a5a2e'),G=[12,12,14];
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,mix(amb,G,.86));bg.addColorStop(.5,mix(amb,G,.44));bg.addColorStop(1,mix(amb,G,.08));g.fillStyle=bg;g.fillRect(0,0,CW,H);
+  const w=i?(story?820:700):(story?640:600),h=w*1.25,y=i?(story?210:96):story?330:150,cy=y+h/2;const gl=g.createRadialGradient(CW/2,cy,80,CW/2,cy,w);gl.addColorStop(0,mix(amb,[255,255,255],.7).replace('rgb','rgba').replace(')',',.42)'));gl.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gl;g.fillRect(0,0,CW,H);
+  const put=(a,cx,cy,w,turn)=>{const h=w*1.25,r=w*.042;g.save();g.translate(cx,cy);g.rotate(turn);g.beginPath();g.roundRect(-w/2,-h/2,w,h,r);g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=90;g.shadowOffsetY=44;g.fillStyle='#111';g.fill();g.restore();g.clip();g.imageSmoothingQuality='high';g.drawImage(a.m,a.x,a.y,a.w,a.h,-w/2,-h/2,w,h);g.restore()};
+  if(i)put(A[0],CW/2,cy,w,0);else{put(A[1],CW/2-w*.46,cy+26,w*.84,-.1);put(A[2],CW/2+w*.46,cy+26,w*.84,.1);put(A[0],CW/2,cy,w,0)}
+  g.textAlign='center';g.textBaseline='alphabetic';
+  if(i?.k==='reel'){const t=mmss(i.d);F(500,34);const tw=g.measureText(t).width,bx=CW/2-w/2+26,by=y+h-90;g.fillStyle='rgba(0,0,0,.66)';g.beginPath();g.roundRect(bx,by,tw+88,64,32);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(bx+26,by+18);g.lineTo(bx+26,by+46);g.lineTo(bx+50,by+32);g.fill();g.textAlign='left';g.fillText(t,bx+62,by+44);g.textAlign='center'}
+  const lines=(s,W)=>{const o=[];let l='';for(const q of s.split(' ')){const t=l?l+' '+q:q;if(l&&g.measureText(t).width>W){o.push(l);l=q}else l=t}o.push(l);return o},even=(s,W)=>{const n=lines(s,W).length;let k=W*.4;while(k<W&&lines(s,k).length>n)k+=10;return lines(s,Math.min(k,W))};
+  let z=story?66:56;F(500,z);while(z>38&&lines(title,920).length>2){z-=2;F(500,z)}
+  let ty=y+h+(story?120:92);g.fillStyle=INK;for(const l of even(title,920)){g.fillText(l,CW/2,ty);ty+=z*1.18}
+  F(400,story?36:32);g.fillStyle='rgba(245,242,236,.84)';ty+=story?6:0;g.fillText(tidy(i?meta(i):'Reels, posters and infographics'),CW/2,ty);
+  if(story||!i){let s='',Q=[];F(400,story?38:32);for(const q of i?opening(i):['on the Qur’an and Sunnah']){const t=(s+' '+q).trim(),r=even(t,860);if(r.length>3)break;s=t;Q=r}g.fillStyle=i?'rgba(245,242,236,.7)':'rgba(245,242,236,.84)';ty+=i?76:story?54:46;for(const l of Q){g.fillText(l,CW/2,ty);ty+=54}}
+  const by=H-(story?150:70),addr=(SITE||'https://gskrafdie.github.io/AIlustor/').replace(/^https:\/\/|\/$/g,'');F(500,30);const nm=i?'AIlustor library':'@algo._.graphics',nw=g.measureText(nm).width;F(400,28);const aw=g.measureText(addr).width,tot=64+18+Math.max(nw,aw),x0=(CW-tot)/2;
+  g.drawImage(mk,x0,by-44,64,64);g.textAlign='left';F(500,30);g.fillStyle=INK;g.fillText(nm,x0+82,by-16);F(400,26);g.fillStyle='rgba(245,242,236,.66)';g.fillText(addr,x0+82,by+18);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.93))}
+let SC=null;
+const linkOf=i=>!i?SITE||location.href.split('#')[0]:SITE?SITE+'p/'+i.id+'/':location.href.split('#')[0]+'#'+i.id;
+async function shareCard(i){
+  SC={i,story:!!ls.get('story')};const m=SC;
+  sheet(XH('Share',i?tx(i.t):'The whole library')+`<div class="tw sf" role="group" aria-label="Card shape"><button data-k="fmt" data-v="0">Post</button><button data-k="fmt" data-v="1">Story</button></div><div class="sc"><i></i></div><div class="sb"><button class="go" data-k="send" disabled>Share card and link</button><div class="btns"><button data-k="save" disabled>Save card</button><button data-k="link">Copy link</button></div></div>`,'Share');shapeCard(m)}
+async function shapeCard(m){
+  const t=shb.querySelectorAll('.sf button');t.forEach(b=>b.toggleAttribute('aria-current',+b.dataset.v===+m.story));const box=shb.querySelector('.sc');box.classList.toggle('st',m.story);box.classList.add('wait');const k=m.story;
+  let b;try{b=await cardPic(m.i,k)}catch{b=null}if(SC!==m||m.story!==k||!sh.open)return;box.classList.remove('wait');
+  if(!b){box.innerHTML='<p class="hint">The card needs a connection the first time. You can still copy the link.</p>';return}
+  m.f=new File([b],(m.i?clean(m.i.t):'AIlustor library')+(k?' story':'')+'.jpg',{type:'image/jpeg'});m.u&&URL.revokeObjectURL(m.u);m.u=URL.createObjectURL(b);const g=new Image();g.alt='The card that will be shared';g.src=m.u;await g.decode().catch(()=>{});if(SC!==m||m.story!==k)return;box.replaceChildren(g);
+  let can=false;try{can=!!navigator.canShare?.({files:[m.f]})}catch{}m.can=can;const s=shb.querySelector('[data-k=send]'),v=shb.querySelector('[data-k=save]');s.disabled=v.disabled=false;s.hidden=!can&&!navigator.share;s.textContent=can?'Share card and link':'Share link';v.hidden=saveOff}
+async function cardDo(b){const m=SC,k=b.dataset.k;if(!m)return;
+  if(k==='fmt'){m.story=b.dataset.v==='1';ls.set('story',m.story);return shapeCard(m)}
+  if(k==='link')return copy(linkOf(m.i),'Link copied');
+  if(k==='save')try{await saver({filename:m.f.name,data:m.f});return toast('Card saved')}catch(e){return /declin|cancel|denied/i.test(String(e?.code||e?.message))?0:toast('That didn’t save. Take a screenshot of the card instead')}
+  const u=linkOf(m.i),t=m.i?m.i.t:'AIlustor library';try{await navigator.share(m.can?{files:[m.f],text:t+'\n'+u}:{title:t,url:u})}catch(e){if(e.name!=='AbortError')copy(u,'Link copied')}}
+sh.addEventListener('close',()=>{if(SC?.u)URL.revokeObjectURL(SC.u);SC=null});
+const shareSite=()=>shareCard(null),share=i=>{pause();feedPause();shareCard(i)};
 if(PUB||SITE){$('shr').hidden=false;$('shr').onclick=()=>share(cur)}
 
 /* touch: swipe between pieces, pull down to put one away, pull up for details, pinch or double-tap to zoom */
