@@ -17,6 +17,19 @@ for i in L:                                                    # nothing may poi
     lost=[f for f in need if f not in v]
     if lost: sys.exit(f"{i['id']}: missing {lost}")
 j=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
+# the needs a piece answers (Search shows them as topics): kept by hand in tools/needs.json, with a first guess for new pieces
+NF=D+'tools/needs.json'; N=json.load(open(NF)); WORD=dict(forgiveness=r'forgiv|repent|\btawbah|\bsinned',worry=r'worr|anxi|\bfear\b|distress|overwhelm',hope=r'\bhope|despair|\brelief',patience=r'patien|\bṣabr|hardship|\btrial',money=r'\bmoney|\brizq|provision|wealth|poverty|\bdebt',trust=r'tawakkul|rel(y|ied) on allah|trust in allah',gratitude=r'grat(eful|itude)|thank',family=r'\bparent|\bmother|\bfather|\bchildren|\bwife|\bhusband',hurt=r'\banger|\bangry|insult|argu(e|ing|ment)|pardon')
+seen=set(N.get('_seen',[])); 
+if not seen: seen={i['id'] for i in L}
+for i in L:
+    if i['id'] in seen: continue
+    t=(i['t']+' '+more[i['id']]['cap'].split('Sources')[0]).lower(); g=[k for k,r in WORD.items() if len(re.findall(r,t))>1]
+    for k in g: N[k].append(i['id'])
+    print(f"NOTE {i['id']}: guessed topics {g or 'none'} for Search. Read it and correct tools/needs.json if that is wrong, then run finish.py again"); seen.add(i['id'])
+N['_seen']=sorted(seen&{i['id'] for i in L}); open(NF,'w').write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False) for k,v in N.items())+'\n}\n')
+for i in L:
+    w=[k for k in N if k[0]!='_' and i['id'] in N[k]]; i.pop('w',None)
+    if w: i['w']=w
 open(D+'library.json','w').write('{"updated":"%s","v":%s,"items":[\n'%(lib['updated'],j(v))+',\n'.join(j(x) for x in L)+'\n]}')
 def lead(c):
     p=[x.strip() for x in c.split('\n')]; p=[x for x in p if x and not re.match(r'[^A-Za-z]*[\u0600-\u06ff]',x)]

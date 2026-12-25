@@ -1,5 +1,5 @@
 // AIlustor library, offline support: the app always asks for the newest version first, and falls back to what this device has kept
-const APP='app-1',PICS='pics-1',KEEP=90,ROOT=new URL('./',self.location).pathname;
+const APP='app-2',PICS='pics-1',KEEP=90,ROOT=new URL('./',self.location).pathname;
 const START=['./','manifest.webmanifest','icon-192.png','library.json','more.json','w/readex-pro-latin-400-normal.woff2','w/readex-pro-latin-ext-400-normal.woff2','w/readex-pro-latin-500-normal.woff2','w/readex-pro-latin-ext-500-normal.woff2','w/amiri-arabic-400-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(APP).then(c=>c.addAll(START)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==APP&&n!==PICS).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

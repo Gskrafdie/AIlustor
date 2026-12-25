@@ -1,8 +1,9 @@
 // Draws this reel to a canvas frame by frame: writes an MP4, or returns a single still.
 import {Output,Mp4OutputFormat,BufferTarget,VideoSampleSource,VideoSample,AudioBufferSource,Quality,canEncodeVideo,canEncodeAudio,CustomAudioEncoder,registerEncoder,EncodedPacket,AudioSample,Logging} from 'mediabunny';
 const W=1080,H=1920,B64=b=>new Promise((r,x)=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=x;f.readAsDataURL(b)});
+const ch=new MessageChannel(),turns=[];ch.port1.onmessage=()=>turns.shift()?.();const turn=()=>new Promise(r=>{turns.push(r);ch.port2.postMessage(0)});   // give way for a moment; unlike a timer, not slowed down in a hidden tab
 const say=(m,t)=>parent.postMessage({x:m,...t},'*');
-let stop=false,layers=null,scaleNow=0;
+let stop=false,gentle=false,layers=null,scaleNow=0;
 
 // only the font files this reel really uses, inlined, because an SVG picture cannot load anything from outside
 async function fontCss(){
@@ -101,12 +102,13 @@ async function film({S=1,fps=30,audio,end}){
   let q=0;const n=Math.round(dur*fps);let shown=0;
   for(let f=0;f<n;f++){
     if(stop){await out.cancel();throw Error('stopped')}
-    const t=f/fps;draw(g,S,t);const at={timestamp:t,duration:1/fps},v=yuv?yuv(at):new VideoSample(c,at);await vs.add(v);v.close();
+    const t=f/fps,t0=performance.now();draw(g,S,t);const at={timestamp:t,duration:1/fps},v=yuv?yuv(at):new VideoSample(c,at);await vs.add(v);v.close();
     while(q<pcm.length&&q<=(t+1)*pcm.sampleRate)await as.add(slice(pcm,q,q+=pcm.sampleRate/2));
-    const now=performance.now();if(now-shown>120){shown=now;say('film',{p:f/n});await new Promise(r=>setTimeout(r))}
+    const now=performance.now();if(now-shown>120){shown=now;say('film',{p:f/n});await turn()}
+    else if(gentle&&!document.hidden)await new Promise(r=>setTimeout(r,Math.min(60,performance.now()-t0)));
   }
   await out.finalize();return new Blob([out.target.buffer],{type:'video/mp4'});
 }
-addEventListener('message',async e=>{const m=e.data?.xq;if(!m)return;if(m.stop){stop=true;return}
+addEventListener('message',async e=>{const m=e.data?.xq;if(!m)return;if(m.stop){stop=true;return}if('gentle' in m){gentle=m.gentle;return}
   stop=false;try{const b=await(m.do==='still'?still(m):film(m));say('done',{b})}catch(x){say('fail',{m:String(x?.message||x)})}});
-say('up');
+say('up',{g:1});
