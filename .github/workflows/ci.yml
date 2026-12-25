@@ -1,0 +1,84 @@
+name: Validate library & code
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check sw.js
+          node -e "
+            const fs = require('fs'), vm = require('vm');
+            for (const file of ['index.html', 'r/p.html']) {
+              const html = fs.readFileSync(file, 'utf8');
+              const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+              if (!scripts.length) throw new Error('No script blocks found in ' + file);
+              scripts.forEach((m, idx) => new vm.Script(m[1], { filename: file + '#script-' + idx }));
+              console.log('OK:', file, scripts.length, 'script block(s)');
+            }
+          "
+
+      - name: Check Python syntax
+        run: python3 -m py_compile tools/*.py
+
+      - name: Validate library data & assets
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+
+          with open('library.json', encoding='utf-8') as f:
+              lib = json.load(f)
+          with open('more.json', encoding='utf-8') as f:
+              more = json.load(f)
+
+          items = lib['items']
+          v = lib.get('v', {})
+          ids = set()
+          errors = []
+
+          for i in items:
+              pid = i['id']
+              if pid in ids:
+                  errors.append(f'Duplicate id: {pid}')
+              ids.add(pid)
+              if not more.get(pid, {}).get('cap'):
+                  errors.append(f'Missing caption: {pid}')
+              req = [f"t/{i['h'][0]}.webp", f"o/{pid}.jpg", f"p/{pid}/index.html"]
+              if i['k'] == 'reel':
+                  req += [f"m/{i['au']}.mp3", f"r/{i['s']}-{i['n']//10}.json"]
+              else:
+                  req += [f"i/{pid}.jpg"]
+              for path in req:
+                  if not os.path.exists(path):
+                      errors.append(f'{pid}: missing file {path}')
+                  if path.split('/')[0] in ('t', 'i', 'm', 'r') and path not in v:
+                      errors.append(f'{pid}: missing hash in library.json v for {path}')
+
+          mb = sum(
+              os.path.getsize(os.path.join(a, fn))
+              for a, _, fs in os.walk('.')
+              if '.git' not in a.split(os.sep)
+              for fn in fs
+          ) / 1e6
+          print(f'Validated {len(items)} pieces ({mb:.1f} MB / 1000 MB soft limit)')
+          if mb > 950:
+              errors.append(f'Published site size {mb:.1f} MB exceeds 950 MB safety threshold')
+          if errors:
+              print('\n'.join(errors[:50]), file=sys.stderr)
+              sys.exit(1)
+          PY

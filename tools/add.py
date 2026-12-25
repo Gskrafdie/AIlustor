@@ -64,7 +64,7 @@ def cover(i,s,full):
         g.on('pageerror',lambda e:er.append(str(e)[:160])); g.on('response',lambda r:er.append(r.url) if r.status>=400 and 'favicon' not in r.url and not re.search(r'/m/(sky|dawn)\.jpg|/f/',r.url) else 0)
         g.goto(f'http://127.0.0.1:{srv.server_port}/r/_.html'); g.evaluate('document.fonts.ready'); g.wait_for_timeout(700)
         g.goto('file://'+full); g.add_style_tag(content='#ui{display:none!important}'); g.evaluate('document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode().catch(()=>0))))'); g.wait_for_timeout(300)   # the full page has its fonts inside, so the thumbnail is set in the right type
-        t=g.evaluate("Math.min(...[...document.querySelectorAll('.a[data-out]')].map(e=>+e.dataset.out))-.35"); g.evaluate(f'renderAt({t})'); g.wait_for_timeout(150); im=Image.open(io.BytesIO(g.screenshot())).convert('RGB')
+        t=g.evaluate("(()=>{const a=[...document.querySelectorAll('.a[data-out]')].map(e=>+e.dataset.out).filter(Number.isFinite);return a.length?Math.min(...a)-.35:1.5})()"); g.evaluate(f'renderAt({t})'); g.wait_for_timeout(150); im=Image.open(io.BytesIO(g.screenshot())).convert('RGB')
         odd=g.evaluate("[...document.querySelectorAll('#stage *')].filter(e=>getComputedStyle(e).display!=='none'&&!e.closest('.a')&&!e.querySelector('.a')&&!e.matches('canvas,img,#glow,#shade')).map(e=>e.tagName+'#'+e.id+'.'+e.className).slice(0,5)"); b.close(); srv.shutdown()
     if er: sys.exit(f'{i}: the page has errors: {er[:3]}')
     if odd: warn.append(f'{i}: these layers are not .a, canvas, img, #glow or #shade, so MP4 export would miss them: {odd}')
@@ -79,10 +79,21 @@ for p in spec:
     t=p['title'].replace("'",'’')
     if k=='reel':
         s,n=p['series'],int(p['ep']); assert s in SER,s
-        h,d,x=slim(p,i); open(D+'r/_.html','w').write(h); im,c=cover(i,s,os.path.abspath(p['html'])); os.remove(D+'r/_.html'); f=f'r/{s}-{n//10}.json'
-        B=json.load(open(D+f)) if os.path.exists(D+f) else {}
+        h,d,x=slim(p,i)
+        tmp_html=D+'r/_.html'
+        try:
+            with open(tmp_html,'w',encoding='utf-8') as fh: fh.write(h)
+            im,c=cover(i,s,os.path.abspath(p['html']))
+        finally:
+            if os.path.exists(tmp_html): os.remove(tmp_html)
+        f=f'r/{s}-{n//10}.json'
+        if os.path.exists(D+f):
+            with open(D+f,encoding='utf-8') as fh: B=json.load(fh)
+        else: B={}
         if not B and any(q['k']=='reel' and q['s']==s and q['n']//10==n//10 and q['id']!=i for q in L): sys.exit(f'fetch {f} from the artifact first, or its other episodes would be lost')
-        B[i]=h; open(D+f,'w').write('{\n'+',\n'.join(json.dumps(a)+':'+json.dumps(b,ensure_ascii=False) for a,b in B.items())+'\n}'); out.append(f)
+        B[i]=h
+        with open(D+f,'w',encoding='utf-8') as fh: fh.write('{\n'+',\n'.join(json.dumps(a)+':'+json.dumps(b,ensure_ascii=False) for a,b in B.items())+'\n}')
+        out.append(f)
         it=dict(id=i,k=k,s=s,n=n,t=t,d=d,au=i,src=p.get('src',''),a=tint(im),p=c)
     else:
         assert k in('poster','info'),k; im=Image.open(p['image']).convert('RGB')
@@ -118,8 +129,10 @@ for it,im in tiles:
     n,k=it['h']; sheet(n).paste(im,((k%3)*W,(k//3)*H))
 for n,im in S.items(): im.save(D+f't/{n}.webp',quality=86,method=5); out.append(f't/{n}.webp')
 lib['updated']=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-open(D+'library.json','w').write('{"updated":"%s","items":[\n'%lib['updated']+',\n'.join(json.dumps({a:b for a,b in x.items() if b!=''},ensure_ascii=False,separators=(',',':')) for x in L)+'\n]}')
-open(D+'more.json','w').write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for k,v in more.items())+'\n}')
+with open(D+'library.json','w',encoding='utf-8') as fh:
+    fh.write('{"updated":"%s","items":[\n'%lib['updated']+',\n'.join(json.dumps({a:b for a,b in x.items() if b!=''},ensure_ascii=False,separators=(',',':')) for x in L)+'\n]}')
+with open(D+'more.json','w',encoding='utf-8') as fh:
+    fh.write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for k,v in more.items())+'\n}')
 out=list(dict.fromkeys(out))+['library.json','more.json']
 for w in warn: print('NOTE',w)
 print(len(L),'pieces'); print(json.dumps([{'as':f,'path':D+f} for f in out]))

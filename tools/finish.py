@@ -8,8 +8,11 @@ from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cards import card
 D=os.path.abspath(sys.argv[1])+'/'; URL='https://gskrafdie.github.io/AIlustor/'
 SER={'qp':'Qur’an patterns','ramadan':'100 days till Ramadan','rooted':'Rooted'}
-lib=json.load(open(D+'library.json')); more=json.load(open(D+'more.json')); L=lib['items']; E=lambda s:html.escape(s,quote=True)
-h=lambda p:hashlib.sha256(open(p,'rb').read()).hexdigest()[:8]
+with open(D+'library.json',encoding='utf-8') as fh: lib=json.load(fh)
+with open(D+'more.json',encoding='utf-8') as fh: more=json.load(fh)
+L=lib['items']; E=lambda s:html.escape(s,quote=True)
+def h(p):
+    with open(p,'rb') as fh: return hashlib.sha256(fh.read()).hexdigest()[:8]
 bad=[i['id'] for i in L if not more.get(i['id'],{}).get('cap')]
 if bad: sys.exit(f'no caption: {bad}. Every piece needs its caption before it goes in.')
 v={f'{d}/{f}':h(D+f'{d}/{f}') for d in 'timr' for f in sorted(os.listdir(D+d)) if f!='p.html'}
@@ -19,7 +22,9 @@ for i in L:                                                    # nothing may poi
     if lost: sys.exit(f"{i['id']}: missing {lost}")
 j=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 # the needs a piece answers (Search shows them as topics): kept by hand in tools/needs.json, with a first guess for new pieces
-NF=D+'tools/needs.json'; N=json.load(open(NF)); WORD=dict(forgiveness=r'forgiv|repent|\btawbah|\bsinned',worry=r'worr|anxi|\bfear\b|distress|overwhelm',hope=r'\bhope|despair|\brelief',patience=r'patien|\bṣabr|hardship|\btrial',money=r'\bmoney|\brizq|provision|wealth|poverty|\bdebt',trust=r'tawakkul|rel(y|ied) on allah|trust in allah',gratitude=r'grat(eful|itude)|thank',family=r'\bparent|\bmother|\bfather|\bchildren|\bwife|\bhusband',hurt=r'\banger|\bangry|insult|argu(e|ing|ment)|pardon')
+NF=D+'tools/needs.json'
+with open(NF,encoding='utf-8') as fh: N=json.load(fh)
+WORD=dict(forgiveness=r'forgiv|repent|\btawbah|\bsinned',worry=r'worr|anxi|\bfear\b|distress|overwhelm',hope=r'\bhope|despair|\brelief',patience=r'patien|\bṣabr|hardship|\btrial',money=r'\bmoney|\brizq|provision|wealth|poverty|\bdebt',trust=r'tawakkul|rel(y|ied) on allah|trust in allah',gratitude=r'grat(eful|itude)|thank',family=r'\bparent|\bmother|\bfather|\bchildren|\bwife|\bhusband',hurt=r'\banger|\bangry|insult|argu(e|ing|ment)|pardon')
 seen=set(N.get('_seen',[])); 
 if not seen: seen={i['id'] for i in L}
 for i in L:
@@ -27,23 +32,28 @@ for i in L:
     t=(i['t']+' '+more[i['id']]['cap'].split('Sources')[0]).lower(); g=[k for k,r in WORD.items() if len(re.findall(r,t))>1]
     for k in g: N[k].append(i['id'])
     print(f"NOTE {i['id']}: guessed topics {g or 'none'} for Search. Read it and correct tools/needs.json if that is wrong, then run finish.py again"); seen.add(i['id'])
-N['_seen']=sorted(seen&{i['id'] for i in L}); open(NF,'w').write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False) for k,v in N.items())+'\n}\n')
+N['_seen']=sorted(seen&{i['id'] for i in L})
+with open(NF,'w',encoding='utf-8') as fh: fh.write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False) for k,v in N.items())+'\n}\n')
 for i in L:
     w=[k for k in N if k[0]!='_' and i['id'] in N[k]]; i.pop('w',None)
     if w: i['w']=w
-open(D+'library.json','w').write('{"updated":"%s","v":%s,"items":[\n'%(lib['updated'],j(v))+',\n'.join(j(x) for x in L)+'\n]}')
+with open(D+'library.json','w',encoding='utf-8') as fh: fh.write('{"updated":"%s","v":%s,"items":[\n'%(lib['updated'],j(v))+',\n'.join(j(x) for x in L)+'\n]}')
 def lead(c):
-    p=[x.strip() for x in c.split('\n')]; p=[x for x in p if x and not re.match(r'[^A-Za-z]*[\u0600-\u06ff]',x)]
+    lines=[x.strip() for x in c.split('\n') if x.strip()]
+    p=[x for x in lines if not re.match(r'[^A-Za-z]*[\u0600-\u06ff]',x)]
+    if not p: p=lines or ['']
     o=p[0]+(' '+p[1] if len(p[0])<70 and len(p)>1 and not re.match('Sources|•|—',p[1]) else ''); return o if len(o)<200 else o[:197].rsplit(' ',1)[0]+'…'
 os.makedirs(D+'o',exist_ok=True); os.makedirs(D+'p',exist_ok=True); sheets={}; ids={i['id'] for i in L}
 for f in os.listdir(D+'o'): f[:-4] in ids or os.remove(D+'o/'+f)
-for f in os.listdir(D+'p'): f in ids or shutil.rmtree(D+'p/'+f)
+for f in os.listdir(D+'p'):
+    if f not in ids:
+        fp=D+'p/'+f; shutil.rmtree(fp) if os.path.isdir(fp) else os.remove(fp)
 for i in L:
     n,k=map(int,i['h']); im=sheets.get(n) or sheets.setdefault(n,Image.open(f'{D}t/{n}.webp').convert('RGB'))
     t=i['t']; sub=f"{SER[i['s']]}, episode {i['n']}" if i['k']=='reel' else i.get('ref') or 'AIlustor library'; cap=more[i['id']]['cap']; d=lead(cap); u=f"{URL}p/{i['id']}/"
     card(im.crop((k%3*600,k//3*750,k%3*600+600,k//3*750+750)),t,sub,cap,i['a'],i['d'] if i['k']=='reel' else None).save(f"{D}o/{i['id']}.jpg",quality=84,progressive=True)
     body=''.join(f'<p>{E(x)}</p>' for x in cap.split('\n') if x.strip()); os.makedirs(D+f"p/{i['id']}",exist_ok=True)
-    open(D+f"p/{i['id']}/index.html",'w').write(f'''<!DOCTYPE html>
+    with open(D+f"p/{i['id']}/index.html",'w',encoding='utf-8') as fh: fh.write(f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(t)} · AIlustor library</title>
 <meta name="description" content="{E(d)}">
@@ -55,7 +65,8 @@ for i in L:
 <style>body{{margin:0;background:#0c0c0e;color:#f5f2ec;font:16px/1.6 system-ui,sans-serif}}main{{max-width:600px;margin:auto;padding:24px}}img{{width:100%;height:auto;border-radius:18px}}a{{color:inherit}}</style></head>
 <body><main><img src="../../o/{i['id']}.jpg" width="1200" height="630" alt="{E(t)}"><h1>{E(t)}</h1><p>{E(sub)}</p>{body}<p><a href="../../#{i['id']}">Open in the AIlustor library</a></p><p>More on Instagram: <a href="https://www.instagram.com/algo._.graphics/">@algo._.graphics</a></p></main></body></html>
 ''')
-r=open(D+'README.md').read(); open(D+'README.md','w').write(re.sub(r'^\d+ pieces,',f'{len(L)} pieces,',r,flags=re.M))
+with open(D+'README.md',encoding='utf-8') as fh: r=fh.read()
+with open(D+'README.md','w',encoding='utf-8') as fh: fh.write(re.sub(r'^\d+ pieces,',f'{len(L)} pieces,',r,flags=re.M))
 mb=sum(os.path.getsize(os.path.join(a,f)) for a,_,fs in os.walk(D) if '.git' not in a.split(os.sep) for f in fs)/1e6
 print(len(L),'pieces,',round(mb),'MB of the 1000 MB a GitHub Pages site may hold')
 if mb>850: print('NOTE the site is nearly full: tell the user before adding more')

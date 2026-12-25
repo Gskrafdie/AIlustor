@@ -66,6 +66,7 @@ const canvas=S=>{const c=document.createElement('canvas');c.width=W*S;c.height=H
 
 // broadcast colours (BT.709, limited range, NV12), the same as the finished reels, with a whisper of dither so dark skies don't band
 function toNV12(c){
+  if(typeof OffscreenCanvas==='undefined')return null;
   const w=c.width,h=c.height,k=new OffscreenCanvas(w/4,h*1.5),gl=k.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});if(!gl)return null;
   const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();
   gl.attachShader(pr,sh(gl.VERTEX_SHADER,`#version 300 es
@@ -76,10 +77,13 @@ vec3 at(ivec2 p){return texelFetch(s,clamp(p,ivec2(0),textureSize(s,0)-1),0).rgb
 float Y(ivec2 p){float d=fract(52.9829189*fract(dot(vec2(p),vec2(.06711056,.00583715))))-.5;return(16.+219.*dot(at(p),L)+d)/255.;}
 vec2 C(ivec2 p){vec3 c=(at(p+ivec2(-1,0))+2.*at(p)+at(p+ivec2(1,0))+at(p+ivec2(-1,1))+2.*at(p+ivec2(0,1))+at(p+ivec2(1,1)))/8.;float y=dot(c,L);return(128.+224.*vec2((c.b-y)/1.8556,(c.r-y)/1.5748))/255.;}
 void main(){ivec2 p=ivec2(gl_FragCoord.xy);if(p.y<H){int x=p.x*4;o=vec4(Y(ivec2(x,p.y)),Y(ivec2(x+1,p.y)),Y(ivec2(x+2,p.y)),Y(ivec2(x+3,p.y)));}else{int y=(p.y-H)*2,x=p.x*4;o=vec4(C(ivec2(x,y)),C(ivec2(x+2,y)));}}`));
-  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return null;gl.useProgram(pr);gl.uniform1i(gl.getUniformLocation(pr,'H'),h);
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){gl.getExtension('WEBGL_lose_context')?.loseContext();return null}gl.useProgram(pr);gl.uniform1i(gl.getUniformLocation(pr,'H'),h);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const q of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,q,gl.NEAREST);gl.viewport(0,0,k.width,k.height);
-  return t=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.drawArrays(gl.TRIANGLES,0,3);const u=new Uint8Array(w*h*1.5);gl.readPixels(0,0,k.width,k.height,gl.RGBA,gl.UNSIGNED_BYTE,u);if(gl.isContextLost())throw Error('gpu');
+  const u=new Uint8Array(w*h*1.5);
+  const fn=t=>{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.drawArrays(gl.TRIANGLES,0,3);gl.readPixels(0,0,k.width,k.height,gl.RGBA,gl.UNSIGNED_BYTE,u);if(gl.isContextLost())throw Error('gpu');
     return new VideoSample(u,{format:'NV12',codedWidth:w,codedHeight:h,timestamp:t.timestamp,duration:t.duration,colorSpace:{primaries:'bt709',transfer:'bt709',matrix:'bt709',fullRange:false}})};
+  fn.free=()=>gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return fn;
 }
 
 // sound: decoded once, cut to the reel's length, encoded as AAC by the browser, or by the bundled encoder where the browser has none
@@ -100,15 +104,17 @@ async function film({S=1,fps=30,audio,end}){
   const pcm=await sound(audio,dur);await prepare(S);const[c,g]=canvas(S),out=new Output({format:new Mp4OutputFormat({fastStart:'in-memory'}),target:new BufferTarget()}),vs=new VideoSampleSource({codec:'avc',...opt}),yuv=toNV12(c),as=new AudioBufferSource({codec:'aac',quality:new Quality({bitrate:256e3})});
   out.addVideoTrack(vs,{frameRate:fps});out.addAudioTrack(as);await out.start();
   let q=0;const n=Math.round(dur*fps);let shown=0;
-  for(let f=0;f<n;f++){
-    if(stop){await out.cancel();throw Error('stopped')}
-    const t=f/fps,t0=performance.now();draw(g,S,t);const at={timestamp:t,duration:1/fps},v=yuv?yuv(at):new VideoSample(c,at);await vs.add(v);v.close();
-    while(q<pcm.length&&q<=(t+1)*pcm.sampleRate)await as.add(slice(pcm,q,q+=pcm.sampleRate/2));
-    const now=performance.now();if(now-shown>120){shown=now;say('film',{p:f/n});await turn()}
-    else if(gentle&&!document.hidden)await new Promise(r=>setTimeout(r,Math.min(60,performance.now()-t0)));
-  }
-  await out.finalize();return new Blob([out.target.buffer],{type:'video/mp4'});
+  try{
+    for(let f=0;f<n;f++){
+      if(stop){await out.cancel();throw Error('stopped')}
+      const t=f/fps,t0=performance.now();draw(g,S,t);const at={timestamp:t,duration:1/fps},v=yuv?yuv(at):new VideoSample(c,at);await vs.add(v);v.close();
+      while(q<pcm.length&&q<=(t+1)*pcm.sampleRate)await as.add(slice(pcm,q,q+=pcm.sampleRate/2));
+      const now=performance.now();if(now-shown>120){shown=now;say('film',{p:f/n});await turn()}
+      else if(gentle&&!document.hidden)await new Promise(r=>setTimeout(r,Math.min(60,performance.now()-t0)));
+    }
+    await out.finalize();return new Blob([out.target.buffer],{type:'video/mp4'});
+  }finally{yuv?.free?.()}
 }
-addEventListener('message',async e=>{const m=e.data?.xq;if(!m)return;if(m.stop){stop=true;return}if('gentle' in m){gentle=m.gentle;return}
+addEventListener('message',async e=>{if(e.source!==parent)return;const m=e.data?.xq;if(!m)return;if(m.stop){stop=true;return}if('gentle' in m){gentle=m.gentle;return}
   stop=false;try{const b=await(m.do==='still'?still(m):film(m));say('done',{b})}catch(x){say('fail',{m:String(x?.message||x)})}});
 say('up',{g:1});
