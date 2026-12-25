@@ -349,23 +349,23 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Pr
 /* ---------- library: fetched fresh when the app is opened or brought back, then checked periodically while it is on screen ---------- */
 const PUB=!window.claude,bust=(u,k)=>PUB?u+'?'+k:u,APP_CACHE='app-2';          // on the public site a new address each time gets past the host's ten-minute cache
 const saveApp=(key,res)=>{if(PUB&&'caches' in window&&!navigator.serviceWorker?.controller&&res?.ok&&res.type==='basic'){const copy=res.clone();caches.open(APP_CACHE).then(c=>c.put(key,copy)).catch(()=>{})}};
-let late=0,lateUp=0,ver={},vs={},sIdxVer='',moreT=0;const mark=(i,v)=>JSON.stringify(i)+(i.k==='reel'?v[`m/${i.au}.mp3`]:v[`i/${i.id}.jpg`]);   // tells a corrected piece from an untouched one
+let late=0,lateUp=0,ver={},vs={},sIdxVer='',moreVer='',moreT=0;const mark=(i,v)=>JSON.stringify(i)+(i.k==='reel'?v[`m/${i.au}.mp3`]:v[`i/${i.id}.jpg`]);   // tells a corrected piece from an untouched one
 const at=p=>ver[p]?p+'?v='+ver[p]:p,film=i=>{const v=ver[`r/${i.s}-${Math.floor(i.n/10)}.json`];return`r/p.html${v?'?v='+v+'&p=2':''}#${i.id}`};   // a replaced file gets a new address, so nobody sees the old one
 function ensureSearchIndex(){
-  const k=updated+'|'+(more?1:0);if(sIdxVer===k)return;
+  const k=updated+'|'+moreVer;if(sIdxVer===k)return;
   for(const i of L){const a=fold([i.t,meta(i),i.ref,i.k==='info'?CAT[i.c]:''].join(' '));sIdx.set(i,[a,a+' '+fold(i.src)+' '+fold(more?.[i.id]?.x)+' '+fold(more?.[i.id]?.cap)])}
   sIdxVer=k;
 }
 function scheduleMore(delay=0){
-  if(more||moreP||!L.length)return;
+  if(moreVer===updated||moreP||!L.length)return;
   clearTimeout(moreT);
-  const go=()=>{if(!more&&!moreP&&L.length)getMore()};
+  const go=()=>{if(moreVer!==updated&&!moreP&&L.length)getMore()};
   if(delay)moreT=setTimeout(()=>('requestIdleCallback' in window?requestIdleCallback(go,{timeout:2000}):go()),delay);
   else if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:2000});
   else moreT=setTimeout(go,80);
 }
 async function hydrate(){
-  if(!PUB||!('caches' in window)||L.length)return;
+  if(!PUB||!('caches' in window)||L.length||/[?&](share|save)=/.test(location.search))return;
   try{
     const r=await caches.match('library.json');if(!r||!r.ok||L.length)return;
     const j=await r.json();if(!j?.items?.length||L.length)return;
@@ -390,7 +390,7 @@ async function sync(loud,quiet){
       // someone part-way down a page is not moved: the button at the top says what arrived, and shows it when tapped
       if(!first&&(cur||picking||scrollY>240||$('ex').open||(tab==='feed'&&F.n>1))){late+=n;lateUp+=m;route.v=updated}
       else{route();if(n)toast(n===1?'1 new piece added':n+' new pieces added');else if(m)toast(plural(m,'piece')+' updated')}
-      if(cur||tab==='search'||tab==='watch'||tab==='feed')getMore();else scheduleMore(1400);
+      if(more||cur||tab==='search'||tab==='watch'||tab==='feed')getMore();else scheduleMore(1400);
     } else {
       if(loud&&!late&&!lateUp) toast('You have the latest library');
       scheduleMore(1400);
@@ -404,14 +404,14 @@ async function sync(loud,quiet){
   $('sync').classList.remove('on');
 }
 const label=()=>{$('sync').hidden=!(late||lateUp);$('ft').hidden=!L.length;$('syncT').textContent=late?late+' new':lateUp?lateUp+' updated':plural(L.length,'piece');$('sync').classList.toggle('hot',!!(late||lateUp));$('sync').setAttribute('aria-label',late?`Show ${plural(late,'new piece')}`:lateUp?`Show ${plural(lateUp,'updated piece')}`:'Check for new pieces')};
-const getMore=()=>moreP||(moreP=fetch(bust('more.json',encodeURIComponent(updated))).then(r=>{if(!r.ok)throw 0;saveApp('more.json',r);return r.json()}).then(j=>{more=j;blurb();return j}).catch(()=>{moreP=null;return more||{}}));
+const getMore=()=>{if(moreP)return moreP;const u=updated,a=bust('more.json',encodeURIComponent(u)),p=fetch(a).then(r=>{if(!r.ok)throw 0;saveApp(a,r);return r.json()}).then(j=>{if(u!==updated)return getMore();const old=more;more=j;moreVer=u;sIdxVer='';blurb();if(cur&&old?.[cur.id]?.cap!==j?.[cur.id]?.cap)info(cur);if(tab==='search'&&!cur&&q.trim())find();return j}).catch(()=>{if(moreP===p)moreP=null;return more||{}});return moreP=p};
 $('sync').onclick=()=>{if(!late&&!lateUp)return sync(true);late=lateUp=0;label();if(picking)pick(false);route.v='';if(tab==='')route();else location.hash='home';spot.home=0;scrollTo({top:0})};
 addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>60000)sync(false,true);if(document.hidden){pause();feedPause()}else newDay()});
 const newDay=()=>{if(!tab&&!cur&&!picking&&L.length&&home.day&&home.day!==dayKey()){route.v='';route()}};addEventListener('pageshow',e=>{if(e.persisted){newDay();sync(false,true)}});addEventListener('focus',()=>newDay());
 setInterval(()=>{if(!document.hidden)newDay();if(!document.hidden&&L.length&&Date.now()-last>600000)sync(false,true)},15000);addEventListener('online',()=>sync(false,true));
 // the opening line of a caption: one short paragraph, without the verse in Arabic
 const lead=i=>{const c=more?.[i?.id]?.cap;if(!c)return'';const p=c.split('\n').map(x=>x.trim()).filter(x=>x&&!/^[^A-Za-z]*[\u0600-\u06ff]/.test(x));let o=p[0]||'';if(o.length<70&&p[1]&&!/^(Sources|•|—)/.test(p[1]))o+=' '+p[1];return o};
-function blurb(){view.querySelectorAll('.cl').forEach(e=>{const i=by[e.dataset.c];if(i&&!e.firstChild)e.innerHTML=tx(lead(i))});if(cur)capline(cur)}
+function blurb(){view.querySelectorAll('.cl').forEach(e=>{const i=by[e.dataset.c];if(i)e.innerHTML=tx(lead(i))});if(cur)capline(cur)}
 function capline(i){const t=lead(i);$('vc').hidden=!t;$('vc').innerHTML=t?`<span>${tx(t)}</span><b>more</b>`:''}
 
 /* ---------- lists ---------- */
@@ -498,9 +498,9 @@ async function offCheck(i){if(navigator.onLine!==false||!PUB||!('caches' in wind
 let heard=0;function opened(i){clearTimeout(heard);heard=setTimeout(async()=>{if(cur!==i||!canKeep()||navigator.onLine===false||navigator.connection?.saveData)return;try{    // a reel you stay with is kept too, up to 25 of them
   const c=await caches.open('reels-1'),h=await have(),b=await caches.open(KEEP);await reelBasics(b,h);for(const u of filesOf(i))if(!h.has(abs(u)))await c.put(u,await pick1(u));const s=(await c.keys()).filter(r=>/\.mp3/.test(r.url));for(const r of s.slice(0,Math.max(0,s.length-25)))await c.delete(r)}catch{}},8000)}
 async function menuSync(b){b.classList.add('on');const n=L.length;await sync(false,true);await wait(350);b.classList.remove('on');if($('mt'))$('mt').textContent=late?`${plural(late,'new piece')}. Close this and tap “${late} new”`:L.length>n?plural(L.length-n,'new piece')+' added':navigator.onLine===false?'You’re offline':'You have the latest library'}
-function capSheet(i){const c=more?.[i.id]?.cap;
-  sheet(XH(tx(i.t),tx(meta(i)))+`<div class="btns">${c?`<button data-c="${esc(i.id)}">Copy caption</button>`:''}<button data-e="${esc(i.id)}">Export</button></div><div class="cap">${c?tx(c):more?'This piece doesn’t have a caption yet.':'Loading…'}</div><div><p class="hint" style="margin:0 0 8px">Sources on the piece</p>${srcs(i)}</div>`,'Caption and sources');
-  const tok=sheetTok;if(!more)getMore().then(()=>{if(sh.open&&sheetTok===tok)capSheet(i)})}
+function capSheet(i){const c=more?.[i.id]?.cap,done=more&&moreVer===updated;
+  sheet(XH(tx(i.t),tx(meta(i)))+`<div class="btns">${c?`<button data-c="${esc(i.id)}">Copy caption</button>`:''}<button data-e="${esc(i.id)}">Export</button></div><div class="cap">${c?tx(c):done?'This piece doesn’t have a caption yet.':'Loading…'}</div><div><p class="hint" style="margin:0 0 8px">Sources on the piece</p>${srcs(i)}</div>`,'Caption and sources');
+  const tok=sheetTok;if(!done)getMore().then(()=>{if(sh.open&&sheetTok===tok)capSheet(i)})}
 
 /* ---------- needs ---------- */
 const NEED={forgiveness:'Forgiveness',worry:'Worry and fear',hope:'Hope',patience:'Patience',money:'Rizq and money',trust:'Trust in Allah',gratitude:'Gratitude',family:'Family',hurt:'Hurt by someone'};
@@ -595,7 +595,7 @@ let qT=0;
 function search(){
   const f=filt.search;
   view.innerHTML=`<div class="page"><h2>Search</h2><div class="find"><input id="q" type="search" name="q" enterkeyhint="search" spellcheck="false" placeholder="Patience, 2:286, Bukhārī…" aria-label="Search the library" autocomplete="off"></div><div class="cbar">${suchip()}${f?`<div class="chips">${chipset(NEED,f,k=>inSura(L.filter(i=>i.w?.includes(k)),suf.search).length,'All topics')}</div>`:''}</div><div id="res"></div></div>`;
-  const inp=$('q');inp.value=q;inp.oninput=()=>{q=inp.value;clearTimeout(qT);if(!q.trim()){syncQ();find();return}qT=setTimeout(()=>{syncQ();find()},90)};if(!more)getMore().then(find);else if('requestIdleCallback' in window)requestIdleCallback(()=>ensureSearchIndex(),{timeout:400});find();if(matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});amb('#3a3a44');centre();
+  const inp=$('q');inp.value=q;inp.oninput=()=>{q=inp.value;clearTimeout(qT);if(!q.trim()){syncQ();find();return}qT=setTimeout(()=>{syncQ();find()},90)};if(!more||moreVer!==updated)getMore().then(find);else if('requestIdleCallback' in window)requestIdleCallback(()=>ensureSearchIndex(),{timeout:400});find();if(matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});amb('#3a3a44');centre();
 }
 const TRY=['Patience','Forgiveness','Sleep','Gratitude','Parents','Charity','Night prayer','Laylat al-Qadr','Friday','Rain','Animals','Ibrāhīm','Yūsuf','2:186'];
 // a word matches from its beginning, so “rain” finds rain and not brain; Arabic matches anywhere, because of joined prefixes
@@ -623,7 +623,7 @@ function route(){
   if($('ex').open)$('ex').close();if(sh.open)sh.close();const was=!!cur;if(cur)hide();
   const p=hp.split('/'),t0=p[0]==='favourites'?'liked':p[0]==='watch'&&Object.hasOwn(KINDS,p[1])?'feed':p[0],t=Object.hasOwn(filt,t0)?t0:'';let f='',s=0;
   for(const x of p.slice(1)){if(/^~\d{1,3}$/.test(x)&&SURA[+x.slice(1)])s=+x.slice(1);else if(t&&SUBS[t]&&Object.hasOwn(SUBS[t],x))f=x}
-  let asked=false;if(t==='search'){if(qs){const sq=new URLSearchParams(qs).get('q');if(sq!==null&&sq.trim()!==q.trim()){q=sq;asked=true}}else if(f&&f!==filt.search&&q){q='';asked=true}}
+  let asked=false;if(t==='search'){if(qs){const sq=new URLSearchParams(qs).get('q');if(sq!==null&&sq.trim()!==q.trim()){q=sq;asked=true}}else if(f&&tab!=='search'&&f!==filt.search&&q){q='';asked=true}}
   const moved=asked||t!==tab||!view.firstChild||(t&&(f!==filt[t]||s!==(suf[t]||0)));
   if(moved&&route.done)spot[here()]=scrollY;if(moved&&tab==='feed')leave();if(moved)heroOut();tab=t;if(t){filt[t]=f;suf[t]=s}lastIn[t]=here();if(asked)spot[here()]=0;if(LIBK[t])lib=t;
   if(!$('nav').firstChild)$('nav').innerHTML=TABS.map(([k,n,o,f,c])=>`<button data-go="${k}"${c?` class="${c}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true"><g class="o">${o}</g><g class="f">${f}</g></svg>${n}</button>`).join('');
@@ -678,7 +678,7 @@ const SPK='<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l4.500 4
 const modes=()=>`<div class="tw" role="group" aria-label="Watch"><button data-h="${to('watch','',suf[tab])}"${tab==='watch'?' aria-current="page"':''}>Cinema</button><button data-h="${to('feed','',suf[tab])}"${tab==='feed'?' aria-current="page"':''}>Feed</button></div>`;
 // the feed: one of each kind in turn, in a mix that changes every day
 function feedPage(){
-  if(!more)getMore();
+  if(!more||moreVer!==updated)getMore();
   const f=filt.feed,s=suf.feed||0;scope=L.filter(i=>!f||i.k===f);const a=inSura(scope,s),g=Object.keys(KINDS).map(k=>daily(a.filter(i=>i.k===k),'w'));FL=[];for(let n=0;g.some(x=>x[n]);n++)g.forEach(x=>x[n]&&FL.push(x[n]));
   document.body.style.setProperty('--hd',innerWidth>=900?document.querySelector('.top').offsetHeight+'px':'0px');
   F.bar=`<div class="fbar">${modes()}<div class="chips">${suchip()}${chipset(KINDS,f,k=>inSura(L.filter(i=>i.k===k),s).length,'Mixed')}</div></div>`;
@@ -689,7 +689,7 @@ function feedPage(){
 const HX={el:null,i:null,fr:null,ok:false,raf:0,t:0,l:0,io:null};
 const line=i=>`<span class="cl" data-c="${esc(i.id)}">${tx(lead(i))}</span>`;
 function cinema(){
-  if(!more)getMore();
+  if(!more||moreVer!==updated)getMore();
   const s=suf.watch||0;scope=L;const all=inSura(L,s),k=x=>all.filter(i=>i.k===x),today=daily(of('poster'))[0],P=daily(k('poster').filter(i=>s||i!==today),'cine'),V=daily(k('reel'),'cine'),top=[];
   for(let n=0;top.length<5&&(P[n]||V[n]);n++){if(P[n])top.push(P[n]);if(V[n]&&top.length<5)top.push(V[n])}if(!top.length)top.push(...k('info').slice(0,5));LISTS.hero=top.map(i=>i.id);
   const pos=s?{}:ls.get('pos')||{},kw=Object.keys(pos).filter(i=>by[i]).sort((a,b)=>pos[b][1]-pos[a][1]).slice(0,8).map(i=>by[i]);LISTS.kw=kw.map(i=>i.id);
@@ -830,14 +830,14 @@ function srcs(i){const g=KIND.map(()=>[]);(i.src||'').split(' · ').filter(Boole
   if(!n)return'<p>None listed on this piece</p>';const body=g.map((x,k)=>x.length?`<dt>${KIND[k][0]}</dt>${x.map(t=>`<dd>${src1(t)}</dd>`).join('')}`:'').join('');
   return`<dl>${body}</dl>${body.includes('href=')?'<p class="hint">Tap a number to read it on quran.com or sunnah.com.</p>':''}`}
 function info(i){
-  const cap=more?.[i.id]?.cap;
+  const cap=more?.[i.id]?.cap,done=more&&moreVer===updated;
   $('info').innerHTML=`<button class="rb" id="shut" aria-label="Close details"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
   <div style="padding-inline-end:56px"><h3>${tx(i.t)}</h3><p style="color:var(--dim);margin-top:8px">${tx(meta(i))}${i.k==='info'?', '+tx(CAT[i.c]):''}</p></div>
   <div class="btns">${cap?'<button data-a="cap">Copy caption</button>':''}<button data-a="out">Export</button></div>
-  ${cap?`<div><h4>Caption</h4><div id="cap">${tx(cap)}</div></div>`:more?'<div><h4>Caption</h4><p>This piece doesn’t have a caption yet.</p></div>':'<div><h4>Caption</h4><p style="color:var(--dim)">Loading…</p></div>'}
+  ${cap?`<div><h4>Caption</h4><div id="cap">${tx(cap)}</div></div>`:done?'<div><h4>Caption</h4><p>This piece doesn’t have a caption yet.</p></div>':'<div><h4>Caption</h4><p style="color:var(--dim)">Loading…</p></div>'}
   <div><h4>Sources on the piece</h4>${srcs(i)}</div>
   <div><h4>Quality</h4><p>${i.k==='reel'?`Drawn live at your screen’s own resolution, up to 2160 × 3840. ${mmss(i.d)} long.`:'2160 × 2700, double the Instagram size.'}</p></div>`;
-  $('info').scrollTop=0;if(!more)getMore().then(()=>cur===i&&more&&info(i));
+  $('info').scrollTop=0;if(!done)getMore().then(()=>cur===i&&more&&info(i));
 }
 $('info').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='shut')return v.classList.remove('det');const a=b.dataset.a;
   if(a==='out')exporter([cur]);else{const c=more?.[cur?.id]?.cap;if(c)copy(c,'Caption copied')}};

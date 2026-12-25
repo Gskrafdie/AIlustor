@@ -20,7 +20,14 @@ async function keptFirst(e,req,url){
     if(url.pathname.includes('/i/')){const big=(await c.keys()).filter(k=>k.url.includes('/i/'));for(const k of big.slice(0,Math.max(0,big.length-KEEP)))await c.delete(k)}}catch{}})())}
   return r;
 }
-async function both(e,req,key=req){const net=fetch(req).then(r=>{if(r.status>=500)throw 0;return r});e.waitUntil(net.then(r=>put(APP,key,r.clone())).catch(()=>{}));return await caches.match(key)||net}
+// the captions carry the library's version in their address: the kept copy answers only for that same version, or when there is no connection
+async function versioned(e,req,url){
+  const hit=await caches.match(req);if(hit)return hit;
+  try{const r=await fetch(req);if(r.status>=500)throw 0;
+    if(r.ok){const copy=r.clone();e.waitUntil((async()=>{try{const c=await caches.open(APP);for(const k of await c.keys(url.pathname,{ignoreSearch:true}))await c.delete(k);await c.put(req,copy)}catch{}})())}return r}
+  catch(x){const old=await caches.match(req,{ignoreSearch:true});if(old)return old;throw x}
+}
+async function both(e,req){const net=fetch(req).then(r=>{if(r.status>=500)throw 0;return r});e.waitUntil(net.then(r=>put(APP,req,r.clone())).catch(()=>{}));return await caches.match(req)||net}
 // a reel's sound that was kept on this device, in the pieces a player asks for
 async function sound(q){
   const k=await caches.match(q.url);if(!k)return fetch(q);const r=/bytes=(\d+)-(\d*)/.exec(q.headers.get('range')||'');if(!r)return k;
@@ -36,7 +43,7 @@ self.addEventListener('fetch',e=>{
   if(q.headers.has('range'))return;
   if(q.mode==='navigate'&&(p===''||p==='index.html'))return e.respondWith(newest(e,q,ROOT,3500));
   if(p==='library.json')return e.respondWith(newest(e,q,ROOT+p,6000));
-  if(p==='more.json')return e.respondWith(both(e,q,ROOT+p));
+  if(p==='more.json')return e.respondWith(versioned(e,q,u));
   if(p==='r/p.html'&&u.search)return e.respondWith(frame(e,q,u.pathname+'?p='+u.searchParams.get('p')));
   if(p.startsWith('p/')||p.startsWith('o/'))return;
   if(u.search&&/^(i|t|m|r)\//.test(p)||p.startsWith('f/')||p.startsWith('w/'))return e.respondWith(keptFirst(e,q,u));
