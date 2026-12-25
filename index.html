@@ -38,7 +38,7 @@ img{display:block;max-width:100%}
 <style>
 #glow{position:absolute;inset:0 0 auto;height:min(1100px,130vh);z-index:-1;pointer-events:none}
 .top{display:flex;align-items:center;gap:10px 20px;padding:calc(16px + var(--st)) var(--gut) 10px}
-.who{margin-inline-end:auto;display:grid;justify-items:start}.top h1{font-size:20px;letter-spacing:-.01em;line-height:1.2}.who a{color:var(--dim);font-size:14px;line-height:1.2;text-decoration:none;padding:4px 12px 8px 0;margin-bottom:-8px}.who a:hover{color:#fff}
+.who{margin-inline-end:auto}.who .abl{margin-inline-start:2px;padding-inline-end:8px;color:rgba(255,255,255,.88)}@media(max-width:345px){.who .abl{display:none}}.top h1{font-size:20px;letter-spacing:-.01em;line-height:1.2}.who a{display:inline-block;color:var(--dim);font-size:14px;line-height:1.2;text-decoration:none;padding:4px 12px 10px 0;margin-bottom:-10px}.who a:hover{color:#fff}
 .top h1 button{min-height:44px}
 .sync{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--glass);font-size:13px;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--glass);font-size:15px;white-space:nowrap}.pill.w{background:#fff;color:#111;font-weight:500}.pill svg{width:18px;height:18px}
@@ -61,7 +61,7 @@ main{padding-bottom:calc(var(--nav) + 40px)}
 </style>
 <div id="glow" aria-hidden="true"><b></b><b></b></div>
 <header class="top">
-  <div class="who"><h1><button id="home">AIlustor library</button></h1><a href="https://www.instagram.com/algo._.graphics/" target="_blank" rel="noopener" aria-label="@algo._.graphics on Instagram">@algo._.graphics</a></div>
+  <div class="who"><h1><button id="home">AIlustor library</button></h1><a href="https://www.instagram.com/algo._.graphics/" target="_blank" rel="noopener" aria-label="@algo._.graphics on Instagram">@algo._.graphics</a><a class="abl" href="#about">About</a></div>
   <button class="sync" id="sync" aria-label="Check for new pieces"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-3.6L4 9M4 4v5h5M4 13a8 8 0 0 0 14.6 3.6L20 15M20 20v-5h-5"/></svg><span id="syncT">Loading</span></button>
   <nav id="nav" aria-label="Sections"></nav>
 </header>
@@ -87,6 +87,17 @@ main{padding-bottom:calc(var(--nav) + 40px)}
 @media(min-width:680px){.today{grid-template-columns:minmax(0,460px) minmax(0,520px);gap:20px clamp(28px,4.500vw,64px);justify-content:center;align-items:start;padding-top:22px}.today .hd1{grid-column:1/-1}}
 @media(min-width:900px){.tr{display:grid;gap:34px}.need{gap:20px 14px}.need button{font-size:15px}.sneed .need{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));max-width:1000px}.time{max-width:560px}}
 .tr{display:grid;gap:30px}
+.end{padding:34px var(--gut) 0;max-width:calc(1044px + 2*var(--gut));margin:auto}.end .ln{padding:12px;border-radius:20px;background:var(--glass)}.end .tb{width:76px;aspect-ratio:4/3;border-radius:12px;background-size:cover;background-position:center}
+.ab{padding:0 max(24px,var(--gut)) 0;max-width:1080px;margin:auto}.abp{position:absolute;inset:0 0 auto;width:100%;height:calc(300px + var(--st));object-fit:cover;z-index:-1;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}@media(max-width:899px){.abp{filter:brightness(.7)}.ap .who a{color:#fff}.ap .sync{background:rgba(0,0,0,.34)}}
+.letter{padding-top:min(178px,38vw)}.letter h2{font-size:32px;margin-bottom:22px}.letter p{font-size:19px;line-height:1.65;margin-bottom:20px;text-wrap:pretty}.letter .sg{color:#eeb3bd;text-decoration:none;font-size:18px;display:inline-block;padding:8px 0}
+.ab .ar{font-size:1.15em;line-height:1}.how{padding-top:62px}.how>h2,.chk>h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.015em}.how>p,.chk>p{color:rgba(255,255,255,.76);margin-top:10px;max-width:56ch}
+.how ol{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:38px}.how h3{font-size:20px;margin-bottom:5px}.how li p{color:#c9c4bb;max-width:52ch;text-wrap:pretty}
+.vs{border-radius:20px;background:#211c10;padding:26px 20px 22px;text-align:center;margin-bottom:16px}.vs .a{font-family:Amiri,serif;font-size:31px;line-height:1.8;color:#f0d79c}.vs .t{font-size:14px;color:rgba(255,255,255,.62);margin:8px 0 12px}.vs .e{font-size:18px;line-height:1.5;text-wrap:balance}.how .vs p{max-width:none}.how .vs .e{color:#f5f2ec}.how .vs .t{color:rgba(255,255,255,.62)}.how .vs .a{color:#f0d79c}.vs small{display:block;font-size:14px;color:#d8bd77;margin-top:10px}
+.how img{width:100%;aspect-ratio:10/7;object-fit:cover;border-radius:20px;margin-bottom:16px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}.duo .card{content-visibility:visible}.duo .card b,.duo .card small{display:none}
+.chk{padding-top:62px}.chk dl{margin:26px 0 0;display:grid}.chk dl div{padding:18px 0;border-top:1px solid var(--line)}.chk dt{font-size:18px;font-weight:500;line-height:1.35}.chk dd{margin:4px 0 0;color:#c9c4bb;max-width:56ch;text-wrap:pretty}
+.abb{display:flex;flex-wrap:wrap;gap:10px;padding-top:26px}.abb a,.abb button{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:25px;text-decoration:none;font-size:16px;background:var(--glass);color:#fff}.abb>:first-child{background:#fff;color:#111;font-weight:500}.abb>*{transition:transform .14s var(--out)}.abb>:active{transform:scale(.96)}
+@media(min-width:680px){.how ol{grid-template-columns:1fr 1fr;gap:44px 36px}}
+@media(min-width:900px){.abp{position:static;grid-area:1/2;height:auto;aspect-ratio:4/3;border-radius:26px;-webkit-mask-image:none;mask-image:none;align-self:center}.letter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:64px;padding-top:44px;align-items:center}.how ol{grid-template-columns:1fr 1fr;gap:48px 56px}.chk dl{grid-template-columns:1fr 1fr;column-gap:56px}}
 .shelf{padding-top:36px}
 .shelf header{display:flex;align-items:baseline;gap:12px;padding:0 var(--gut) 4px}
 .shelf h2{font-size:22px}.shelf header span{color:var(--dim);font-size:14px}
@@ -303,7 +314,7 @@ const TABS=[
 ['search','Search','<circle cx="10.900" cy="10.900" r="6.900"/><path d="M16 16l4.300 4.300"/>',
  '<path fill="none" stroke-width="2.700" d="M10.900 4.400a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.800 15.800l4.300 4.300"/>']];
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let L=[],by={},more=null,moreP=null,updated='',fresh=new Set(),tab='',filt={watch:'',reels:'',posters:'',infographics:'',liked:'',search:''},suf={},old={},q='',ctx=[],cur=null,depth=0,last=0,from=null,auto=false,sel=new Set(),picking=false,lastPick=null;
+let L=[],by={},more=null,moreP=null,updated='',fresh=new Set(),tab='',filt={watch:'',reels:'',posters:'',infographics:'',liked:'',search:'',about:''},suf={},old={},q='',ctx=[],cur=null,depth=0,last=0,from=null,auto=false,sel=new Set(),picking=false,lastPick=null;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Promise(r=>setTimeout(r,ms)),plural=(n,a,b)=>n+' '+(n===1?a:b||a+'s');
 
 /* ---------- library: fetched fresh when the app is opened or brought back, then checked every two minutes while it is on screen ---------- */
@@ -409,10 +420,32 @@ function home(){
   <div class="tr"><div class="also"><h3>Also for today</h3>${two?ln(two,wd===1||wd===4?two===mt&&'Today is one of the two':''):''}${reel?ln(reel):''}</div>
   ${ram?`<button class="ln ram" data-id="${esc(ram.id)}"><span><b>${R.in?`Ramadan, day ${R.in}`:R.left===1?'Ramadan may begin tomorrow':`About ${R.left} days to Ramadan`}</b><small>${tx(ram.t)}</small></span>${tb(ram)}</button>`:''}
   <div><h3 class="hd" style="margin-bottom:14px">What do you need today?</h3>${needs(daily(Object.keys(NEED).map(id=>({id})),'n').slice(0,6).map(x=>x.id))}</div></div></div>`
-  +shelf('Just added',L.slice(-10).reverse());
+  +shelf('Just added',L.slice(-10).reverse())+`<div class="end"><button class="ln" data-h="about"><span class="tb" style="background-image:url(${at('m/about-road.jpg')})"></span><span><b>About this library</b><small>How each piece is made and checked</small></span></button></div>`;
   const m=view.querySelector('.lead img');m.onload=()=>m.classList.add('in');m.src=at(`i/${top.id}.jpg`);amb(top.a);
 }
-const NAME={watch:'Watch',reels:'Reels',posters:'Posters',infographics:'Infographics',liked:'Liked',search:'Search'},LIBK={reels:'reel',posters:'poster',infographics:'info'},KINDS={reel:'Reels',poster:'Posters',info:'Infographics'},SUBS={reels:SER,infographics:CAT,liked:KINDS,watch:KINDS,search:NEED};
+const IG='https://www.instagram.com/algo._.graphics/';
+function aboutPage(){
+  const n=new Set(L.flatMap(i=>[...suras(i)])).size,duo=['p-bee','i-bee'].map(i=>by[i]).filter(Boolean);LISTS.bee=duo.map(i=>i.id);
+  const rule=(a,b)=>`<div><dt>${a}</dt><dd>${tx(b)}</dd></div>`;
+  view.innerHTML=`<article class="ab"><section class="letter"><img class="abp" src="${at('m/about-road.jpg')}" alt=""><div><h2>Assalāmu ʿalaykum,</h2>
+  <p>${tx('This is a small library of reminders. Each one begins with a verse of the Qur’an or a saying of the Prophet ﷺ, and ends with its source, so you can read it for yourself.')}</p>
+  <p>Take what helps you. Save it, send it to someone who needs it, and tell me when I get something wrong.</p>
+  <p>And if anything here brings you a little closer to Allah, remember me in your duʿāʾ.</p><a class="sg" href="${IG}" target="_blank" rel="noopener">@algo._.graphics</a></div></section>
+  <section class="how"><h2>How one piece is made</h2><p>From a single verse to something you can keep.</p><ol>
+  <li><div class="vs"><p class="a" lang="ar" dir="rtl">فَٱسْلُكِى سُبُلَ رَبِّكِ ذُلُلًا</p><p class="t">fa-slukī subula rabbiki dhululā</p><p class="e">“…and follow the ways of your Lord, made easy for you.”</p><small>An-Naḥl 16:69</small></div><h3>1. Start with a verse</h3><p>This one speaks to the bee.</p></li>
+  <li><img src="${at('m/about-bee.jpg')}" alt="A bee flying over flowers in low golden light" loading="lazy"><h3>2. Understand it, then picture it</h3><p>What the words mean, what Ibn Kathīr said about them, and what research shows about how bees find their way. Only then the painting.</p></li>
+  <li><div class="grid duo" data-list="bee">${duo.map(card).join('')}</div><h3>3. Say it two ways</h3><p>A poster to feel it, and an infographic to understand it. Tap either one to open it.</p></li>
+  <li><h3>4. Check it all again</h3><p>Every fact, every reference and every line, before it’s posted. What that means is below.</p></li></ol></section>
+  <section class="chk"><h2>What every piece has to pass</h2><p>${L.length} pieces so far, drawing on ${n} of the Qur’an’s 114 sūrahs.</p><dl>
+  ${rule('Sources you can open','Qur’an, ḥadīth and known tafsīr are named with their numbers. Open a caption and tap a number to read it yourself.')}
+  ${rule('A pattern has to teach something','If a number is true but means nothing, it’s left out.')}
+  ${rule('Respect in the artwork','No faces of prophets or companions.')}
+  ${rule('Open about the tools','The paintings and the English narration are made with AI. The Qur’an recitation never is: it’s Mishary Rashid Alafasy.')}
+  ${rule('Reminders, not rulings','For a ruling, ask a scholar you trust.')}
+  </dl><div class="abb"><a href="https://ig.me/m/algo._.graphics" target="_blank" rel="noopener">Report a mistake</a><a href="${IG}" target="_blank" rel="noopener">Follow on Instagram</a><button data-site>Share the library</button></div></section></article>`;
+  amb('#6d4550');
+}
+const NAME={watch:'Watch',reels:'Reels',posters:'Posters',infographics:'Infographics',liked:'Liked',search:'Search',about:'About'},LIBK={reels:'reel',posters:'poster',infographics:'info'},KINDS={reel:'Reels',poster:'Posters',info:'Infographics'},SUBS={reels:SER,infographics:CAT,liked:KINDS,watch:KINDS,search:NEED};
 let listed=[];
 const chipset=(opts,f,n,all)=>`<button data-f="" aria-pressed="${!f}">${all}</button>`+Object.entries(opts).map(([k,v])=>[k,v,n(k)]).filter(x=>x[2]||x[0]===f).map(([k,v,c])=>`<button data-f="${k}" aria-pressed="${f===k}">${v}<small>${c}</small></button>`).join('');
 const centre=()=>{const c=view.querySelector('.chips'),on=c?.querySelector('[data-f][aria-pressed=true]');if(on)c.scrollLeft=on.offsetLeft-c.clientWidth/2+on.offsetWidth/2};
@@ -460,9 +493,9 @@ function route(){
   if(moved&&route.done)spot[here()]=scrollY;if(moved&&tab==='watch')leave();tab=t;if(t){filt[t]=f;suf[t]=s}lastIn[t]=here();if(LIBK[t])lib=t;
   if(!$('nav').firstChild)$('nav').innerHTML=TABS.map(([k,n,o,f,c])=>`<button data-go="${k}"${c?` class="${c}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true"><g class="o">${o}</g><g class="f">${f}</g></svg>${n}</button>`).join('');
   for(const b of $('nav').children)b.dataset.go===tab||b.dataset.go==='library'&&LIBK[tab]?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
-  document.title=(tab?(s?SURA[s]+' · ':'')+(f&&SUBS[t]!==KINDS?SUBS[t][f]:NAME[tab])+' · ':'')+'AIlustor library';document.body.classList.toggle('w',tab==='watch');
+  document.title=(tab?(s?SURA[s]+' · ':'')+(f&&SUBS[t]!==KINDS?SUBS[t][f]:NAME[tab])+' · ':'')+'AIlustor library';document.body.classList.toggle('w',tab==='watch');document.body.classList.toggle('ap',tab==='about');
   if(!L.length)return;
-  if(moved||!route.done||route.v!==updated){if(tab==='watch'&&!moved)leave();tab===''?home():tab==='search'?search():tab==='watch'?watch():page();if(moved)scrollTo(0,spot[here()]||0);bar1()}
+  if(moved||!route.done||route.v!==updated){if(tab==='watch'&&!moved)leave();tab===''?home():tab==='search'?search():tab==='watch'?watch():tab==='about'?aboutPage():page();if(moved)scrollTo(0,spot[here()]||0);bar1()}
   else if(tab==='watch'&&was)enterSlide(F.n,true);
   route.done=1;route.v=updated;
 }
@@ -471,7 +504,7 @@ addEventListener('hashchange',route);
 const go=k=>{if(k==='library')k=lib;if(k===tab&&!cur){const m={top:0,behavior:calm?'auto':'smooth'};if(tab==='watch'&&F.n>0)$('feed').scrollTo(m);else if(filt[k]||suf[k]){spot[k||'home']=0;location.hash=k}else scrollTo(m);return}location.hash=lastIn[k]||k||'home'};
 $('home').onclick=()=>go('');
 document.addEventListener('click',e=>{
-  const c=e.target.closest('[data-id],[data-go],[data-f],[data-old],[data-pick],[data-play],[data-q],[data-h],[data-su],[data-dt],[data-cap],[data-love],[data-shr],[data-out],[data-snd],[data-film],[data-down],[data-move]');if(!c||c.closest('#v,.sh'))return;const d=c.dataset;
+  const c=e.target.closest('[data-id],[data-go],[data-f],[data-old],[data-pick],[data-play],[data-q],[data-h],[data-su],[data-dt],[data-cap],[data-love],[data-shr],[data-out],[data-snd],[data-film],[data-down],[data-move],[data-site]');if(!c||c.closest('#v,.sh'))return;const d=c.dataset;
   if(d.id){if(picking&&c.classList.contains('card'))return tick1(c,e.shiftKey);if(c.classList.contains('card')&&(e.ctrlKey||e.metaKey||e.shiftKey)){pick(true);return tick1(c)}
     const box=c.closest('.row,.grid');ctx=box?(LISTS[box.dataset.list]||[...box.children].map(x=>x.dataset.id)):c.closest('#feed')&&!c.closest('.lobby')?FL.map(i=>i.id):[];from=c.id==='ng'?view.querySelector('.lead')||c:c.querySelector('.tb')||c;auto=false;resume=+d.t||0;unlock(by[d.id]);depth++;location.hash=d.id}
   else if('play' in d){ctx=[...listed];const i=by[ctx[0]];from=view.querySelector(`.card[data-id="${ctx[0]}"]`);auto=true;unlock(i);depth++;location.hash=i.id}
@@ -479,7 +512,7 @@ document.addEventListener('click',e=>{
   else if('q' in d){q=d.q;$('q').value=q;find()}
   else if('h' in d){spot[d.h]=0;c.closest('.segs')?location.replace('#'+d.h):location.hash=d.h}
   else if('su' in d)suraSheet();
-  else if('move' in d)moveLikes();else if('dt' in d)toast('Islamic dates follow the moon, so yours may be a day either side');
+  else if('move' in d)moveLikes();else if('site' in d)shareSite();else if('dt' in d)toast('Islamic dates follow the moon, so yours may be a day either side');
   else if(d.cap){feedPause();capSheet(by[d.cap])}else if(d.love)love(by[d.love]);else if(d.shr)share(by[d.shr]);else if(d.out)exporter([by[d.out]]);
   else if('snd' in d||'film' in d)filmTap('snd' in d);else if('down' in d)slideTo(1);
   else if('go' in d){if(d.f!==undefined){const h=to(d.go,d.f);spot[h]=0;location.hash=h}else go(d.go)}
@@ -658,6 +691,7 @@ $('pp').onclick=toggle;$('scrub').oninput=e=>{const t=e.target.value/1000*cur.d;
 $('save').onclick=()=>exporter([cur]);$('heart').onclick=()=>love(cur);$('more').onclick=$('vc').onclick=()=>v.classList.toggle('det');$('x').onclick=close;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 // a shared link opens the public site on that piece, with its picture and caption in the preview
 const SITE=document.querySelector('meta[name=site]')?.content||'';
+async function shareSite(){const u=SITE||location.href.split('#')[0];if(PUB&&navigator.share)try{await navigator.share({title:'AIlustor library',url:u});return}catch(e){if(e.name==='AbortError')return}copy(u,'Link copied')}
 async function share(i){const u=SITE?SITE+'p/'+i.id+'/':location.href.split('#')[0]+'#'+i.id;if(PUB&&navigator.share)try{await navigator.share({title:i.t,url:u});return}catch(e){if(e.name==='AbortError')return}copy(u,'Link copied')}
 if(PUB||SITE){$('shr').hidden=false;$('shr').onclick=()=>share(cur)}
 
