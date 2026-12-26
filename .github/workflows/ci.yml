@@ -40,6 +40,9 @@ jobs:
       - name: Check Python syntax
         run: python3 -m py_compile tools/*.py
 
+      - name: Every verse in a caption names its sūrah
+        run: python3 tools/refs.py . --check
+
       - name: Validate library data & assets
         run: |
           python3 - <<'PY'
