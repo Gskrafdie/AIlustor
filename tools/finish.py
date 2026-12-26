@@ -5,11 +5,19 @@ Gives every file version its own address (so nobody sees an old copy), draws the
 of each piece, and updates the count in README.md. Safe to run again: unchanged pieces come out identical."""
 import datetime,hashlib,html,json,os,re,shutil,sys
 from PIL import Image
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cards import card
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cards import card; from refs import LIMIT,fix
 D=os.path.abspath(sys.argv[1])+'/'; URL='https://gskrafdie.github.io/AIlustor/'
 SER={'qp':'Qur’an patterns','ramadan':'100 days till Ramadan','rooted':'Rooted'}
 with open(D+'library.json',encoding='utf-8') as fh: lib=json.load(fh)
 with open(D+'more.json',encoding='utf-8') as fh: more=json.load(fh)
+# every verse in a caption is named, whichever way the caption came in
+named=0
+for i,m in more.items():
+    c,log,long=fix(m.get('cap',''))
+    if long: print(f"NOTE {i}: its caption still has bare verse numbers ({', '.join(b for _,b in log)}). Naming them needs {long-LIMIT} characters fewer: shorten a few plain words, never a quotation or a fact, and run finish.py again")
+    elif log: m['cap']=c; named+=1; print(f"{i}: named {', '.join(b for _,b in log)}")
+if named:
+    with open(D+'more.json','w',encoding='utf-8') as fh: fh.write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for k,v in more.items())+'\n}')
 L=lib['items']; E=lambda s:html.escape(s,quote=True)
 def h(p):
     with open(p,'rb') as fh: return hashlib.sha256(fh.read()).hexdigest()[:8]
