@@ -66,11 +66,11 @@ jobs:
               if i['k'] == 'reel':
                   req += [f"m/{i['au']}.mp3", f"r/{i['s']}-{i['n']//10}.json"]
               else:
-                  req += [f"i/{pid}.jpg"]
+                  req += [f"i/{pid}.jpg"] + ([f"h/{pid}.jpg"] if i.get('hb') else [])
               for path in req:
                   if not os.path.exists(path):
                       errors.append(f'{pid}: missing file {path}')
-                  if path.split('/')[0] in ('t', 'i', 'm', 'r') and path not in v:
+                  if path.split('/')[0] in ('t', 'i', 'h', 'm', 'r') and path not in v:
                       errors.append(f'{pid}: missing hash in library.json v for {path}')
 
           mb = sum(
