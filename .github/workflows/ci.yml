@@ -43,7 +43,7 @@ jobs:
       - name: Every verse in a caption names its sūrah
         run: python3 tools/refs.py . --check
 
-      - name: Every picture and sound is live in the media repositories
+      - name: Every picture and sound is in its place
         run: python3 tools/media.py check .
 
       - name: Validate library data & assets
@@ -75,8 +75,7 @@ jobs:
                   req += [f"i/{pid}.jpg"] + ([f"h/{pid}.jpg"] if i.get('hb') else [])
               for path in req:
                   if path[:2] in ('i/', 'h/', 'm/') and lib.get('homes'):
-                      if not 0 <= i.get('q', -1) < len(lib['homes']):
-                          errors.append(f'{pid}: no media repository for {path}')
+                      pass  # media.py check has looked at these
                   elif not os.path.exists(path):
                       errors.append(f'{pid}: missing file {path}')
                   if path.split('/')[0] in ('t', 'i', 'h', 'm', 'r') and path not in v:

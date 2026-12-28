@@ -24,14 +24,12 @@ def h(p):
 bad=[i['id'] for i in L if not more.get(i['id'],{}).get('cap')]
 if bad: sys.exit(f'no caption: {bad}. Every piece needs its caption before it goes in.')
 v={f'{d}/{f}':h(D+f'{d}/{f}') for d in 'timrh' if os.path.isdir(D+d) for f in sorted(os.listdir(D+d)) if f!='p.html'}
-if lib.get('homes'):                                           # pictures and reel sound live in the media repositories: a file written just now is read there, the others keep what the library already says
-    for f,n in media.where(lib).items():
-        s=f'{media.folder(D,n)}/{f}'; v.pop(f,None)
-        if os.path.exists(s): v[f]=h(s)
-        elif f in lib.get('v',{}): v[f]=lib['v'][f]
+if lib.get('homes'):                                           # what has settled in a media repository keeps the hash the library already has; new and corrected files are still here
+    media.assign(lib)
+    for f in media.where(lib):
+        v.pop(f,None)
+        if f in lib.get('v',{}): v[f]=lib['v'][f]
     v=dict(sorted(v.items(),key=lambda x:('timrh'.index(x[0][0]),x[0])))
-    for i in L:
-        if 'q' not in i: sys.exit(f"{i['id']} has no media repository: add it with add.py")
 for i in L:                                                    # nothing may point at a file that is not there
     need=[f"t/{i['h'][0]}.webp"]+([f"m/{i['au']}.mp3",f"r/{i['s']}-{i['n']//10}.json"] if i['k']=='reel' else [f"i/{i['id']}.jpg"]+([f"h/{i['id']}.jpg"] if i.get('hb') else []))
     lost=[f for f in need if f not in v]
