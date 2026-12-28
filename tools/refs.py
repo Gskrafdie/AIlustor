@@ -10,8 +10,24 @@ assert len(S)==len(N)==114
 REF=re.compile(r'(?<![\d:.,])(\d{1,3}):(\d{1,3})(?:[–-](\d{1,3}))?(?!\d|:\d)((?:, \d{1,3}(?:[–-]\d{1,3})?(?!\d|[:–-]\d))*)')
 LIMIT=2200; size=lambda t:len(t.encode('utf-16-le'))//2         # as Instagram counts
 low=lambda n:re.sub(r'^A(?=[^\s-]{1,2}-)','a',n)
-fold=lambda t:re.sub(r'[^a-z]','',unicodedata.normalize('NFD',t).lower())
-OTHER=re.compile(r"(Tafs[īi]r|Kath[īi]r|Muwa[ṭt]{2}a[ʾ’']?|M[āa]lik|Fat[ḥh]|Book|vol\.?)[^()\n;·]{0,24}$",re.I)
+plain=lambda t:re.sub(r"[\u0300-\u036fʿʾ'’‘`]",'',unicodedata.normalize('NFD',t))      # "Ṣaḥīḥ al-Bukhārī" -> "Sahih al-Bukhari"
+# other books: a title and the names that follow it, or an author, right before the number. "Ibn Kathīr on 2:144" and "(Bukhārī 40, 2:143)" are verses
+_n=r'(?:a[a-z]{1,2}-)?(?:[A-Z]\S*|wa\S*|ibn|fi|li-\S+)'
+OTHER=re.compile(rf"\b(?:(?:[Tt]afsir|Muwatta|Fath al-Bari|Sahih(?! International)|Sunan|Musnad|Mustadrak|Mishkat|Sira[ht]?(?!\w)|(?<!sh-)Sharh|Bidayah|Nihayah|Zad al-|Madarij|Majmu)\S*(?: {_n}){{0,5}}"
+    r"|(?:Bukhari|Muslim|Tirmidhi|Ab[iu] Dawud|Majah|Nasai|Malik|Ahmad|Hakim|Hishams?|Ishaq|Kathir|Tabari|Qurtubi|Qayyim|Taymiyyah?|Nawawi|Hajar|Bayhaqi|Bari|[Bb]ook|[Vv]ol\.?|[Pp]p?\.))"
+    r",?(?: -)?(?: vol\.?| p\.?)? ?(?:\d+:\d+(?:[–-]\d+)?, ?)*$")
+# a sūrah's name in other common spellings: Baqarah, Al-Nahl, At-Tawba, Yaseen
+ALSO={94:'inshirah',111:'lahab',76:'dahr',9:'baraah',40:'mumin'}; PEOPLE={10,11,12,14,19,31,47,71}
+stem=lambda t:re.sub(r'h$','',re.sub('aa','a',re.sub('oo','u',re.sub('ee','i',re.sub(r'[^a-z]','',re.sub(r'^a[a-z]{1,2}[- ](?=.)','',plain(t).lower().strip()))))))
+def named(line,s):
+    """is sūrah s already named at the end of this line? In "Yūsuf (12:4)" and "nūr (24:35)" the word before the bracket is a person or a word, unless "Sūrat" stands before it"""
+    out=line.endswith('('); t=re.sub(r'[^A-Za-z]+$','',plain(line)); w=t.split()
+    for k in(1,2,3):
+        x=re.sub('^[^A-Za-z]+','',' '.join(w[-k:]))
+        if len(w)<k or stem(x) not in(stem(S[s-1]),ALSO.get(s,'-')): continue
+        art=re.match('[Aa][a-z]{1,2}-',x); sura=len(w)>k and re.match(r'\W*sura',w[-k-1],re.I)
+        if sura or art or re.match('[A-Z]',x) and not(out and (s in PEOPLE or re.match(r'A[^\s-]{1,2}-',S[s-1]))): return True
+    return False
 CLOCK=re.compile(r"(about|around|until|till|≈|~|clock|time|ratio|scale|score|a\.?m\.?|p\.?m\.?) ?$",re.I)
 def fix(cap):
     """the caption with its verse numbers named, the list of changes, and whether it is too long to take them.
@@ -20,17 +36,17 @@ def fix(cap):
     if log and size(c)>LIMIT: c,log=name(cap,True)
     return (cap,log,size(c)) if log and size(c)>LIMIT else (c,log,0)
 def name(cap,short=False):
-    k=cap.find('\nSources:'); body,rest=(cap,'') if k<0 else (cap[:k],cap[k:]); q='’' if 'Qur’an' in body and "Qur'an" not in body else "'"; out=[]; log=[]; at=0; prev=None
+    k=cap.find('\nSources:'); body,rest=(cap,'') if k<0 else (cap[:k],cap[k:]); q="'" if body.count("'")>body.count('’') or '’' not in body and '"' in body else '’'; out=[]; log=[]; at=0; prev=None
     for m in REF.finditer(body):
         s,a,b=int(m[1]),int(m[2]),int(m[3] or m[2]); pre=body[:m.start()]; line=pre[pre.rfind('\n')+1:]; post=body[m.end():]
         o=line.rfind('('); group=(pre.rfind('('),) if o>line.rfind(')') else None      # inside brackets, or not
-        same=group and prev==(group,s); prev=(group,s)
-        if not(1<=s<=114 and 1<=a<=b<=N[s-1]) or same: continue
-        if fold(line[-30:]).endswith(fold(S[s-1])) or re.match(r'\s*\[',post): continue   # named before it, or after it as in "2:143 [Al-Baqarah]"
-        if OTHER.search(line) or CLOCK.search(line) or re.match(r' ?([ap]\.?m\b|o.clock|on \d)',post,re.I): continue
+        if not(1<=s<=114 and 1<=a<=b<=N[s-1]): continue
+        if OTHER.search(plain(line)) or CLOCK.search(line) or re.match(r' ?([ap]\.?m\b|o.clock|on \d)',post,re.I): continue
+        same=group and prev==(group,s); prev=(group,s)                                # only a real verse counts as the one before
+        if same or named(line,s) or re.match(r'\s*\[',post): continue                # named before it, or after it as in "2:143 [Al-Baqarah]"
         n=low(S[s-1])
         if group and not line[o+1:].strip(): n=n if short and re.search("Qur['’]an, ",body[:m.start()]+''.join(out)) else f'Qur{q}an, {n}'
-        elif not group and re.search(r"(^|[.!?:]\s|[•⏎]\s*)$",line) and not re.search(r':\s$',line): n=S[s-1]
+        elif not group and re.search(r'(^|[.!?]\s|•\s*)$',line): n=S[s-1]
         out.append(body[at:m.start()]+n+' '); at=m.start(); log.append((body[max(0,m.start()-24):m.end()+12].replace('\n',' '),n+' '+m[0]))
     return ''.join(out)+body[at:]+rest,log
 if __name__=='__main__':
