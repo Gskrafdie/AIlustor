@@ -31,17 +31,22 @@ def place(lib,k,new=5e6):
     return n
 def written(d): return [f'{s}/{x}' for s in('h','i','m') if os.path.isdir(f'{d}/{s}') for x in sorted(os.listdir(f'{d}/{s}'))]      # the files that are really on disk here
 def git(d,*a,**k): return subprocess.run(['git','-C',d,*a],check=k.pop('check',True),capture_output=True,text=True,**k).stdout.strip()
+def right(d,h):
+    """stop unless folder d really is a clone of repository h: media must never go into another one"""
+    u=git(d,'remote','get-url','origin')
+    if not re.search(rf'/{re.escape(h)}(\.git)?/?$',u,re.I): sys.exit(f"{d} is a clone of {u.rsplit('/',1)[-1]}, not of {h}. Move it away and run media.py open again")
 def opened(D):
     base=git(D,'remote','get-url','origin'); lib=load(D)
     for h in lib['homes']:
         d=folder(D,h)
         if os.path.isdir(d+'/.git'):
+            right(d,h)
             here=lambda r:dict(reversed(x.split(' ',2)[2].split('\t')) for x in git(d,'ls-tree','-r',r).split('\n') if x); sent=here('origin/main'); git(d,'fetch','-q','--depth','1','origin','+main:refs/remotes/origin/main'); now=here('origin/main')
             for f in written(d):                               # a file left from an earlier run that has been corrected since must not go back over the newer one
                 a=git(d,'hash-object','--',f)
                 if a==sent.get(f) and a!=now.get(f): os.remove(f'{d}/{f}'); print('left over, removed:',h,f)
             git(d,'reset','-q','--soft','origin/main'); git(d,'read-tree','HEAD'); print(h,'is up to date'); continue
-        subprocess.run(['git','clone','-q','--depth','1','--filter=blob:none','--no-checkout','-b','main',re.sub(r'AIlustor(?=(\.git)?/?$)',h,base),d],check=True); git(d,'read-tree','HEAD'); print(h,'ready')
+        subprocess.run(['git','clone','-q','--depth','1','--filter=blob:none','--no-checkout','-b','main',re.sub(r'/ailustor(?=(\.git)?/?$)','/'+h,base,flags=re.I),d],check=True); right(d,h); git(d,'read-tree','HEAD'); print(h,'ready')
 def head(u,tries=3):
     for n in range(tries):
         try:
@@ -58,7 +63,7 @@ def push(D):
         if not os.path.isdir(d): continue
         fs=written(d)
         if not fs: continue
-        git(d,'add','--',*fs); new+=[(h,f) for f in fs]        # also those an earlier try has pushed: whether they are live is what counts
+        right(d,h); git(d,'add','--',*fs); new+=[(h,f) for f in fs]        # also those an earlier try has pushed: whether they are live is what counts
         ch=[x for x in git(d,'diff','--cached','--name-only').split('\n') if x]
         if not ch:
             if git(d,'rev-list','origin/main..HEAD'): git(d,'push','-q','origin','HEAD:main'); print(h,'pushed what an earlier try had left')
