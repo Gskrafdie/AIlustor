@@ -3,7 +3,8 @@
   add.py DIR SPEC.json
 DIR holds the live copies of library.json, more.json, f/fonts.css, and, when they exist, the reel bundles
 (r/<series>-<ep//10>.json) and the newest thumbnail sheet (t/<n>.webp) that SKILL.md says to fetch.
-Writes the changed files into DIR and prints the list to publish. Nothing is uploaded from here."""
+Writes the changed files into DIR and prints the list to publish. Nothing is uploaded from here.
+Pictures (h/, i/) and reel sound go into the media repositories beside DIR: run "media.py open DIR" first and "media.py push DIR" after (see media.py)."""
 import base64,colorsys,datetime,hashlib,html,io,json,os,re,sys,threading,http.server,functools
 from PIL import Image
 D=os.path.abspath(sys.argv[1])+'/'; W,H=600,750
@@ -15,7 +16,14 @@ spec=json.loads(rd(sys.argv[2]))
 SER={'qp':('Qur’an patterns',.168),'ramadan':('100 days till Ramadan',.15),'rooted':('Rooted',.14)}
 CATS={'science','studies','patterns','morale','dua','sunnah','ramadan'}
 KNOWN={'2b0c24d310':'../m/dawn.jpg','49f27ee23b':'../m/sky.jpg'}            # the shared backgrounds, already in the library at 2x
-lib=json.loads(rd(D+'library.json')); more=json.loads(rd(D+'more.json')); L=lib['items']; by={i['id']:i for i in L}; out=[]; warn=[]
+lib=json.loads(rd(D+'library.json')); more=json.loads(rd(D+'more.json')); L=lib['items']; by={i['id']:i for i in L}; out=[]; warn=[]; at={}
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import media
+def heavy(i,k,f):
+    """where a picture or a sound is written: the media repository of its piece, or DIR itself in a copy that has none"""
+    if not lib.get('homes'): return D+f
+    q=at.setdefault(i,by[i]['q'] if i in by and 'q' in by[i] else media.place(lib,k)); d=media.folder(D,lib['homes'][q])
+    if not os.path.isdir(d): sys.exit(f'{d} is not here: run media.py open first')
+    os.makedirs(os.path.dirname(f'{d}/{f}'),exist_ok=True); return f'{d}/{f}'
 for d in 'imrtf': os.makedirs(D+d,exist_ok=True)
 def tint(im):
     z=im.convert('RGB').resize((48,60),Image.BOX).tobytes(); px=[z[k:k+3] for k in range(0,len(z),3)]; a=[0,0,0]; w=0
@@ -41,7 +49,7 @@ def slim(p,i):
     elif m: b=base64.b64decode(m[1])
     else: sys.exit(f"{i}: no sound found; give \"mp3\"")
     if not(b[:3]==b'ID3' or b[0]==255 and b[1]>=224): sys.exit(f'{i}: the sound must be an MP3 (convert with ffmpeg -b:a 192k)')
-    wr(D+f'm/{i}.mp3',b); out.append(f'm/{i}.mp3'); h=re.sub(r'new Audio\((["\'])data:audio/[^"\']*\1\)','new Audio()',h); h=re.sub(r'data:audio/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+','',h)
+    wr(heavy(i,'reel',f'm/{i}.mp3'),b); out.append(f'm/{i}.mp3'); h=re.sub(r'new Audio\((["\'])data:audio/[^"\']*\1\)','new Audio()',h); h=re.sub(r'data:audio/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+','',h)
     def img(m):
         b=base64.b64decode(m[2]); k=hashlib.sha1(b).hexdigest()[:10]
         if k in KNOWN: return KNOWN[k]
@@ -105,15 +113,16 @@ for p in spec:
         assert k in('poster','info'),k; im=Image.open(p['image']).convert('RGB')
         if abs(im.width/im.height-.8)>.004: sys.exit(f'{i}: the image must be 4:5, this is {im.size}')
         if im.width<4320: warn.append(f'{i}: only {im.width}px wide, so it has no full-resolution version for zooming; draw the board at 4320 x 5400')
-        hb=0; hf=D+f'h/{i}.jpg'
+        hb=0; hf=heavy(i,k,f'h/{i}.jpg')
         if im.width>=4320:                                     # the version for zooming in and for downloads
-            os.makedirs(D+'h',exist_ok=True); (im if im.size==(4320,5400) else im.resize((4320,5400),Image.LANCZOS)).save(hf,quality=90,subsampling=0,progressive=True,optimize=True); hb=os.path.getsize(hf); out.append(f'h/{i}.jpg')
+            os.makedirs(os.path.dirname(hf),exist_ok=True); (im if im.size==(4320,5400) else im.resize((4320,5400),Image.LANCZOS)).save(hf,quality=90,subsampling=0,progressive=True,optimize=True); hb=os.path.getsize(hf); out.append(f'h/{i}.jpg')
         elif os.path.exists(hf): os.remove(hf)                 # never leave the old picture behind a corrected one
         if im.size!=(2160,2700): im=im.resize((2160,2700),Image.LANCZOS)
-        im.save(D+f'i/{i}.jpg',quality=90,subsampling=0,progressive=True,optimize=True); out.append(f'i/{i}.jpg')
-        old=by.get(i); it=dict(id=i,k=k,n=old['n'] if old else 1+max([q['n'] for q in L if q['k']==k] or [0]),t=t,ref=p.get('ref',''),src=p.get('src',''),a=tint(im),b=os.path.getsize(D+f'i/{i}.jpg')); x=p.get('text','')
+        wf=heavy(i,k,f'i/{i}.jpg'); im.save(wf,quality=90,subsampling=0,progressive=True,optimize=True); out.append(f'i/{i}.jpg')
+        old=by.get(i); it=dict(id=i,k=k,n=old['n'] if old else 1+max([q['n'] for q in L if q['k']==k] or [0]),t=t,ref=p.get('ref',''),src=p.get('src',''),a=tint(im),b=os.path.getsize(wf)); x=p.get('text','')
         if hb: it['hb']=hb
         if k=='info': assert p['cat'] in CATS,p['cat']; it['c']=p['cat']
+    if i in at: it['q']=at[i]
     if not it['src']: warn.append(f'{i}: no sources given')
     if i in by: warn.append(f'{i} was already in the library: replaced'); it['h']=by[i]['h']; L[L.index(by[i])]=it
     else: L.append(it)
@@ -141,9 +150,11 @@ for it,im in tiles:
 for n,im in S.items(): im.save(D+f't/{n}.webp',quality=86,method=5); out.append(f't/{n}.webp')
 lib['updated']=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 with open(D+'library.json','w',encoding='utf-8') as fh:
-    fh.write('{"updated":"%s","items":[\n'%lib['updated']+',\n'.join(json.dumps({a:b for a,b in x.items() if b!=''},ensure_ascii=False,separators=(',',':')) for x in L)+'\n]}')
+    fh.write('{"updated":"%s",'%lib['updated']+('"homes":'+json.dumps(lib['homes'],separators=(',',':'))+',' if lib.get('homes') else '')+('"v":'+json.dumps(lib['v'],separators=(',',':'))+',' if lib.get('homes') and lib.get('v') else '')+'"items":[\n'+',\n'.join(json.dumps({a:b for a,b in x.items() if b!=''},ensure_ascii=False,separators=(',',':')) for x in L)+'\n]}')
 with open(D+'more.json','w',encoding='utf-8') as fh:
     fh.write('{\n'+',\n'.join(json.dumps(k)+':'+json.dumps(v,ensure_ascii=False,separators=(',',':')) for k,v in more.items())+'\n}')
 out=list(dict.fromkeys(out))+['library.json','more.json']
 for w in warn: print('NOTE',w)
-print(len(L),'pieces'); print(json.dumps([{'as':f,'path':D+f} for f in out]))
+print(len(L),'pieces'); where=media.where(lib) if lib.get('homes') else {}
+print(json.dumps([{'as':f,'path':f'{media.folder(D,where[f])}/{f}' if f in where else D+f} for f in out]))
+if where: print('Now: finish.py, then media.py push, and only then push this repository')

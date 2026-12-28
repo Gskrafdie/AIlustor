@@ -352,7 +352,10 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,wait=ms=>new Pr
 const PUB=!window.claude,bust=(u,k)=>PUB?u+'?'+k:u,APP_CACHE='app-2';          // on the public site a new address each time gets past the host's ten-minute cache
 const saveApp=(key,res)=>{if(PUB&&'caches' in window&&!navigator.serviceWorker?.controller&&res?.ok&&res.type==='basic'){const copy=res.clone();caches.open(APP_CACHE).then(c=>c.put(key,copy)).catch(()=>{})}};
 let late=0,lateUp=0,ver={},vs={},sIdxVer='',moreVer='',moreT=0;const mark=(i,v)=>JSON.stringify(i)+(i.k==='reel'?v[`m/${i.au}.mp3`]:v[`i/${i.id}.jpg`]);   // tells a corrected piece from an untouched one
-const at=p=>ver[p]?p+'?v='+ver[p]:p,film=i=>{const v=ver[`r/${i.s}-${Math.floor(i.n/10)}.json`];return`r/p.html${v?'?v='+v+'&p=2':''}#${i.id}`};   // a replaced file gets a new address, so nobody sees the old one
+// the heavy files live in their own repositories next to this one (AIlustor-posters-1 and so on), at the same web address. library.json says which piece is where
+const SIB=/(^|\.)github\.io$/.test(location.hostname)?'/':'https://gskrafdie.github.io/';let homeAt={};
+function setHomes(j){homeAt={};if(!PUB||!j.homes)return;for(const i of j.items){const b=j.homes[i.q];if(!b)continue;const u=SIB+b+'/';if(i.k!=='reel')homeAt[`i/${i.id}.jpg`]=homeAt[`h/${i.id}.jpg`]=u;else if(i.au===i.id||!homeAt[`m/${i.au}.mp3`])homeAt[`m/${i.au}.mp3`]=u}}
+const at=p=>(homeAt[p]||'')+(ver[p]?p+'?v='+ver[p]:p),film=i=>{const v=ver[`r/${i.s}-${Math.floor(i.n/10)}.json`];return`r/p.html${v?'?v='+v+'&p=2':''}#${i.id}`};   // a replaced file gets a new address, so nobody sees the old one
 function ensureSearchIndex(){
   const k=updated+'|'+moreVer;if(sIdxVer===k)return;
   for(const i of L){const a=fold([i.t,meta(i),i.ref,i.k==='info'?CAT[i.c]:''].join(' '));sIdx.set(i,[a,a+' '+fold(i.src)+' '+fold(more?.[i.id]?.x)+' '+fold(more?.[i.id]?.cap)])}
@@ -374,7 +377,7 @@ async function hydrate(){
     const raw=location.hash.slice(1),qi=raw.indexOf('?');let hp='';try{hp=decodeURIComponent(qi<0?raw:raw.slice(0,qi))}catch{}
     const map=Object.create(null);for(const i of j.items)map[i.id]=i;
     if(hp.startsWith('add/')||(/^(p|i|qp|ramadan|rooted)-/.test(hp)&&!Object.hasOwn(map,hp)))return;
-    updated=j.updated;vs=j.v||{};ver=vs;L=j.items;L.forEach((i,n)=>{i._i=n});by=map;sIdxVer='';
+    updated=j.updated;vs=j.v||{};ver=vs;setHomes(j);L=j.items;L.forEach((i,n)=>{i._i=n});by=map;sIdxVer='';
     route();label();
   }catch{}
 }
@@ -386,7 +389,7 @@ async function sync(loud,quiet){
     saveApp('library.json',r);
     const j=await r.json(), first=!L.length, had=new Map(L.map(i=>[i.id,mark(i,vs)])); last=Date.now();
     if(j.updated!==updated){
-      updated=j.updated; vs=j.v||{}; ver=PUB?vs:{}; L=j.items; L.forEach((i,n)=>{i._i=n}); by=Object.create(null); for(const i of L)by[i.id]=i; moreP=null; sIdxVer='';
+      updated=j.updated; vs=j.v||{}; ver=PUB?vs:{}; setHomes(j); L=j.items; L.forEach((i,n)=>{i._i=n}); by=Object.create(null); for(const i of L)by[i.id]=i; moreP=null; sIdxVer='';
       const seen=ls.get('seen'); if(seen){const s=new Set(seen);L.forEach(i=>s.has(i.id)||fresh.add(i.id))} ls.set('seen',L.map(i=>i.id));
       const n=first?fresh.size:L.filter(i=>!had.has(i.id)).length, m=first?0:L.filter(i=>had.has(i.id)&&had.get(i.id)!==mark(i,vs)).length;
       // someone part-way down a page is not moved: the button at the top says what arrived, and shows it when tapped
@@ -470,7 +473,14 @@ $('me').onclick=()=>{feedPause();menu()};
 const KEEP='keep-1',swCapable=()=>PUB&&'caches' in window&&'serviceWorker' in navigator,canKeep=()=>swCapable()&&!!navigator.serviceWorker.controller;
 const filesOf=i=>[at(`t/${i.h[0]}.webp`),...i.k==='reel'?['r/p.html?p=2',at(`r/${i.s}-${Math.floor(i.n/10)}.json`),at(`m/${i.au}.mp3`),...i.s==='qp'?[]:[i.s==='rooted'?'m/dawn.jpg':'m/sky.jpg']]:[at(`i/${i.id}.jpg`)]];
 const abs=u=>new URL(u,location.href).href,sizeOf=i=>i.k==='reel'?i.d*24e3:i.b||8e5;
-async function have(only){const s=new Set();for(const n of only?[KEEP]:await caches.keys())for(const r of await(await caches.open(n)).keys())s.add(r.url);return s}
+async function have(only){const s=new Set();for(const n of only?[KEEP]:await caches.keys())for(const r of await(await caches.open(n)).keys()){s.add(r.url);const[p,q]=r.url.split('?'),k=p.split('/').slice(-2).join('/');if(homeAt[k]&&p===abs(k))s.add(abs(homeAt[k]+k+(q?'?'+q:'')))}return s}      // a copy that has not moved yet counts as kept too
+// files kept before they moved to their own repositories: the copies move along, so nothing is downloaded twice. The service worker finds them under the old address until then.
+// true once they have moved, or there was nothing to move; false if it could not be done now, and then it is tried again later
+let MV=null;const moveKept=()=>MV||(MV=(async()=>{const R=new URL('./',location.href).href;if(!SIB.startsWith('/')||!Object.keys(homeAt).length){MV=null;return true}
+  const g=await navigator.serviceWorker.getRegistration();try{await g.update()}catch{MV=null;return false}const n=g.installing||g.waiting;      // only once the worker that knows the new addresses is in charge
+  if(n&&n.state!=='activated')await Promise.race([new Promise(r=>n.addEventListener('statechange',()=>/activated|redundant/.test(n.state)&&r())),wait(1e4)]);
+  if(n&&n.state!=='activated'){MV=null;return false}
+  for(const n of[KEEP,'reels-1','pics-1']){if(!await caches.has(n))continue;const c=await caches.open(n);for(const r of await c.keys()){if(!r.url.startsWith(R))continue;const[p,q]=r.url.slice(R.length).split('?');if(!homeAt[p])continue;const u=abs(homeAt[p]+p+(q?'?'+q:'')),k=await c.match(r);if(k&&!await c.match(u))await c.put(u,k);await c.delete(r)}}return true})().catch(()=>{MV=null;return false}));
 const isKept=(i,h)=>filesOf(i).every(u=>h.has(abs(u)));
 let KJ=null,fontsKept=false;const pick1=async u=>{const k=await caches.match(abs(u));if(k)return k;const r=await fetch(u,{headers:{'x-keep':'1'}});if(!r.ok)throw Error('net');return r};      // already here, or fetched once
 async function reelBasics(c,h){const css='f/fonts.css';if(fontsKept||h.has(abs(css)+'#all'))return;const r=await pick1(css),t=await r.clone().text();await c.put(css,r);for(const m of t.matchAll(/url\(["']?([^"')]+)/g)){const u=new URL(m[1],abs(css)).href;if(!h.has(u)){await c.put(u,await pick1(u));h.add(u)}}h.add(abs(css)+'#all');fontsKept=true}
@@ -482,22 +492,22 @@ async function keepAll(list,on){                 // one after another, so the pa
 async function keepTidy(){if(!canKeep())return;try{    // corrected pieces have a new address: drop their old copies
   const live=new Set(L.flatMap(filesOf).map(abs));for(const name of[KEEP,'reels-1']){const c=await caches.open(name);for(const r of await c.keys())if(/\/(i|t|m|r)\//.test(r.url)&&!live.has(r.url))await c.delete(r)}}catch{}}
 const keepList=()=>ls.get('keepall')?L:L.filter(i=>fav.has(i.id));
-let keepT=0;function keepSoon(){clearTimeout(keepT);keepT=setTimeout(async()=>{if(!canKeep()||KJ||navigator.onLine===false||navigator.connection?.saveData)return;const h=await have(true),l=keepList().filter(i=>!isKept(i,h));if(l.length)await keepAll(l,f=>{const b=shb.querySelector('.ob .pg i');if(b)b.style.transform=`scaleX(${f})`});else if(/wifi|ethernet/.test(navigator.connection?.type)||matchMedia('(display-mode:standalone)').matches){const c=await caches.open(KEEP);try{for(const n of new Set(L.map(i=>i.h[0]))){if(cur?.k==='reel'||F.fr||KJ||navigator.onLine===false)break;const u=at(`t/${n}.webp`);if(!h.has(abs(u))){await c.put(u,await pick1(u));await wait(80)}}}catch{}}keepTidy()},2500)}      // on Wi-Fi the small covers come along too, so every page looks right offline
+let keepT=0;function keepSoon(){clearTimeout(keepT);keepT=setTimeout(async()=>{if(!canKeep()||!await moveKept()||KJ||navigator.onLine===false||navigator.connection?.saveData)return;const h=await have(true),l=keepList().filter(i=>!isKept(i,h));if(l.length)await keepAll(l,f=>{const b=shb.querySelector('.ob .pg i');if(b)b.style.transform=`scaleX(${f})`});else if(/wifi|ethernet/.test(navigator.connection?.type)||matchMedia('(display-mode:standalone)').matches){const c=await caches.open(KEEP);try{for(const n of new Set(L.map(i=>i.h[0]))){if(cur?.k==='reel'||F.fr||KJ||navigator.onLine===false)break;const u=at(`t/${n}.webp`);if(!h.has(abs(u))){await c.put(u,await pick1(u));await wait(80)}}}catch{}}keepTidy()},2500)}      // on Wi-Fi the small covers come along too, so every page looks right offline
 if(swCapable())navigator.serviceWorker.addEventListener('controllerchange',()=>{keepSoon();if(sh.open&&shb.querySelector('[data-sw-wait]'))offSheet()});
 async function offSheet(){
   const top=XH('Without internet','What opens with no connection');if(!canKeep()){sheet(top+(swCapable()?'<p style="margin:0" data-sw-wait>Getting ready for offline use. Try again in a moment, or reload the page.</p>':`<p style="margin:0">${PUB?'This browser can’t keep pieces for later. Open the library in Chrome or Safari, and add it to your Home Screen.':'This copy needs a connection. The public library can keep pieces on your device.'}</p>`),'Without internet');return}
-  const h=await have(),kept=L.filter(i=>isKept(i,h)),left=L.filter(i=>!isKept(i,h)),R=kept.filter(i=>i.k==='reel').length;
+  await moveKept();const h=await have(),kept=L.filter(i=>isKept(i,h)),left=L.filter(i=>!isKept(i,h)),R=kept.filter(i=>i.k==='reel').length;
   sheet(top+`<ul class="of"><li><b>Always</b>Every title and caption, search, your likes and where you stopped</li><li><b>Automatically</b>What you’ve liked, and the pictures and reels you’ve opened lately</li><li><b>Right now</b>${kept.length?`${plural(kept.length-R,'picture')} and ${plural(R,'reel')} open in full`:'Nothing in full yet'}</li></ul>`
   +(KJ?`<div class="ob"><div class="pg"><i style="transform:scaleX(${KJ.p||0})"></i></div><p class="hint">Keeping the library. You can carry on browsing.</p></div><button class="pill" data-q="stop">Stop</button>`:left.length?`<div><button class="go" data-q="all">Keep everything, about ${mb(left.reduce((a,i)=>a+sizeOf(i),0))}</button><p class="hint">Best on Wi-Fi. New pieces are added by themselves after that.</p></div>`:'<p style="margin:0">The whole library is on this device.</p>')
   +(!KJ&&ls.get('keepall')?'<button class="pill" data-q="none">Free up the space</button>':''),'Without internet')}
 async function offDo(k){
   if(k==='stop'){if(KJ)KJ.off=true;ls.set('keepall',0);KJ=null;toast('Stopped. What’s here stays');return offSheet()}
   if(k==='none'){ls.set('keepall',0);fontsKept=false;await caches.delete(KEEP);toast('Space freed. Your likes are kept again as you browse');keepSoon();return offSheet()}
-  navigator.storage?.persist?.().catch(()=>{});ls.set('keepall',1);const h=await have(true),l=L.filter(i=>!isKept(i,h)),p=keepAll(l,f=>{const b=shb.querySelector('.ob .pg i');if(b)b.style.transform=`scaleX(${f})`});await offSheet();const r=await p;
+  navigator.storage?.persist?.().catch(()=>{});ls.set('keepall',1);await moveKept();const h=await have(true),l=L.filter(i=>!isKept(i,h)),p=keepAll(l,f=>{const b=shb.querySelector('.ob .pg i');if(b)b.style.transform=`scaleX(${f})`});await offSheet();const r=await p;
   if(r!=='stopped')toast(r==='done'?'The whole library is on this device':r==='full'?'This device is out of space. What fitted is kept':'The connection dropped. It carries on next time you open the library');if(sh.open&&shb.querySelector('.ob'))offSheet()}
 addEventListener('offline',()=>toast('No internet. What’s kept on this device still opens'));addEventListener('online',()=>{toast('Back online');sync(false,true);keepSoon()});
-async function offCheck(i){if(navigator.onLine!==false||!PUB||!('caches' in window))return;const h=await have();if(cur===i&&!isKept(i,h))toast(i.k==='reel'?'This reel needs internet the first time':'No internet, so this is the small version')}
-let heard=0;function opened(i){clearTimeout(heard);heard=setTimeout(async()=>{if(cur!==i||!canKeep()||navigator.onLine===false||navigator.connection?.saveData)return;try{    // a reel you stay with is kept too, up to 25 of them
+async function offCheck(i){if(navigator.onLine!==false||!PUB||!('caches' in window))return;await moveKept();const h=await have();if(cur===i&&!isKept(i,h))toast(i.k==='reel'?'This reel needs internet the first time':'No internet, so this is the small version')}
+let heard=0;function opened(i){clearTimeout(heard);heard=setTimeout(async()=>{if(cur!==i||!canKeep()||navigator.onLine===false||navigator.connection?.saveData)return;try{if(!await moveKept())return;    // a reel you stay with is kept too, up to 25 of them
   const c=await caches.open('reels-1'),h=await have(),b=await caches.open(KEEP);await reelBasics(b,h);for(const u of filesOf(i))if(!h.has(abs(u)))await c.put(u,await pick1(u));const s=(await c.keys()).filter(r=>/\.mp3/.test(r.url));for(const r of s.slice(0,Math.max(0,s.length-25)))await c.delete(r)}catch{}},8000)}
 async function menuSync(b){b.classList.add('on');const n=L.length;await sync(false,true);await wait(350);b.classList.remove('on');if($('mt'))$('mt').textContent=late?`${plural(late,'new piece')}. Close this and tap “${late} new”`:L.length>n?plural(L.length-n,'new piece')+' added':navigator.onLine===false?'You’re offline':'You have the latest library'}
 function capSheet(i){const c=more?.[i.id]?.cap,done=more&&moreVer===updated;
@@ -885,7 +895,7 @@ const tidy=s=>s.replace(/[\u0600-\u06ff\u0750-\u077f]+/g,' ').replace(/[\u{10000
 function opening(i){const o=[];for(let p of (more?.[i.id]?.cap||'').split('\n').slice(0,4)){p=p.trim();if(!p||/^[^A-Za-z]*[\u0600-\u06ff]/.test(p)||/^(Sources|•|—|#|\d+ days till)/.test(p)){if(o.length)break;continue}
   p=tidy(p).replace(/\s*\([^()]*\d+:?\d*[^()]*\)/g,'');for(let q of p.match(/[^.!?]+(?:[.!?]+["”’')]*|$)/g)||[]){q=q.trim();if(q&&!q.endsWith(':'))o.push(q)}if(o.length)break}
   const r=o.filter(q=>bare(q)!==bare(i.t));return r.join(' ').length>30?r:o.length>1?o:[]}
-const picOf=u=>new Promise((ok,no)=>{const m=new Image();m.onload=()=>ok(m);m.onerror=no;m.src=u});
+const picOf=u=>new Promise((ok,no)=>{const m=new Image();if(/^https?:/.test(u))m.crossOrigin='anonymous';m.onload=()=>ok(m);m.onerror=no;m.src=u});
 const markPic=()=>markPic.p||=(()=>{const g=document.querySelector('.mk svg').cloneNode(true);g.setAttribute('xmlns','http://www.w3.org/2000/svg');g.setAttribute('width',256);g.setAttribute('height',256);return picOf('data:image/svg+xml,'+encodeURIComponent(g.outerHTML))})();
 async function artOf(i,quick){if(i.k!=='reel'&&!quick)try{return{m:await picOf(at(`i/${i.id}.jpg`)),x:0,y:0,w:2160,h:2700}}catch{}const[n,k]=i.h;return{m:await picOf(at(`t/${n}.webp`)),x:k%3*600,y:(k/3|0)*750,w:600,h:750}}
 async function cardPic(i,story,quick){

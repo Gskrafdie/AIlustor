@@ -5,7 +5,7 @@ Gives every file version its own address (so nobody sees an old copy), draws the
 of each piece, and updates the count in README.md. Safe to run again: unchanged pieces come out identical."""
 import datetime,hashlib,html,json,os,re,shutil,sys
 from PIL import Image
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cards import card; from refs import LIMIT,fix
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cards import card; from refs import LIMIT,fix; import media
 D=os.path.abspath(sys.argv[1])+'/'; URL='https://gskrafdie.github.io/AIlustor/'
 SER={'qp':'Qur’an patterns','ramadan':'100 days till Ramadan','rooted':'Rooted'}
 with open(D+'library.json',encoding='utf-8') as fh: lib=json.load(fh)
@@ -24,6 +24,14 @@ def h(p):
 bad=[i['id'] for i in L if not more.get(i['id'],{}).get('cap')]
 if bad: sys.exit(f'no caption: {bad}. Every piece needs its caption before it goes in.')
 v={f'{d}/{f}':h(D+f'{d}/{f}') for d in 'timrh' if os.path.isdir(D+d) for f in sorted(os.listdir(D+d)) if f!='p.html'}
+if lib.get('homes'):                                           # pictures and reel sound live in the media repositories: a file written just now is read there, the others keep what the library already says
+    for f,n in media.where(lib).items():
+        s=f'{media.folder(D,n)}/{f}'; v.pop(f,None)
+        if os.path.exists(s): v[f]=h(s)
+        elif f in lib.get('v',{}): v[f]=lib['v'][f]
+    v=dict(sorted(v.items(),key=lambda x:('timrh'.index(x[0][0]),x[0])))
+    for i in L:
+        if 'q' not in i: sys.exit(f"{i['id']} has no media repository: add it with add.py")
 for i in L:                                                    # nothing may point at a file that is not there
     need=[f"t/{i['h'][0]}.webp"]+([f"m/{i['au']}.mp3",f"r/{i['s']}-{i['n']//10}.json"] if i['k']=='reel' else [f"i/{i['id']}.jpg"]+([f"h/{i['id']}.jpg"] if i.get('hb') else []))
     lost=[f for f in need if f not in v]
@@ -46,7 +54,7 @@ for i in L:
     w=[k for k in N if k[0]!='_' and i['id'] in N[k]]; i.pop('w',None)
     if w: i['w']=w
 v['more.json']=h(D+'more.json')                                # the captions count as a change too
-out=lambda:'{"updated":"%s","v":%s,"items":[\n'%(lib['updated'],j(v))+',\n'.join(j(x) for x in L)+'\n]}'
+out=lambda:'{"updated":"%s",%s"v":%s,"items":[\n'%(lib['updated'],f'"homes":{j(lib["homes"])},' if lib.get('homes') else '',j(v))+',\n'.join(j(x) for x in L)+'\n]}'
 with open(D+'library.json',encoding='utf-8') as fh: was=fh.read()
 if out()!=was: lib['updated']=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')   # devices keep a copy and compare this date
 with open(D+'library.json','w',encoding='utf-8') as fh: fh.write(out())
