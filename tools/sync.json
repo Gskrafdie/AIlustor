@@ -43,6 +43,7 @@
     "Countdown100b": "fd67d678a33142dfd9eec379664d13cf7390985ec7f2e080a6c5e8267505867a",
     "Counted100": "6743432f9ac1f4a72cf8fa9485bff7f0aa9a0256eac1594b1e4abae2904fff4f",
     "Crow": "a12c0d5d976d3475b1cafae62bfcafb7ae047d354849a11b0292dc3c069d0120",
+    "DeadGround": "4d63d4fcbcf7055e917ebdf8cfcec8844a41b72f6919ac889aa413c746f5e1af",
     "DeepSea": "21bee5a6a98b43b8bfa74bce0b4ef34520bc4fc222883cca66e40280f8c293fa",
     "DidHeJoke": "d85635d387b1973f1234e513c49bcdb625828dc5dbd9a8b7600afc4d1db66f4a",
     "DistressDua": "259ce2c65fd0d68049eaac955dd1457fb40dcdde8345a18307dad8cf3be731d9",
@@ -63,6 +64,7 @@
     "FiveRulings": "cb38dfbb2b21e3c3d4d08c36f67859a27ae7fd7434c90117f332813e2dd4407a",
     "ForParents": "05dd61a287cb001de4fa084ee0ceeb5a7ba245801b3bf8ebf420bb187d6cacf2",
     "ForTheJourney": "88f99e40bdbdf318f6449e428bbdaca6e3e8c26a7f714a4ad958f38a48c9c7c2",
+    "FourPhrases": "58b8600875b4d57310a0bb9859a195b88ffe9bc28badf69fc578ae03bed9fba1",
     "FourThings": "9cd5798d2280812b62c2acf10eb66b6917187f237711c44da8d3d32a438442cb",
     "FridayBest": "64c4201f5cfed6647957ceda2e6dc2c02cdbf084cb2b6aac74674deed0871a94",
     "FridayReady": "dd5a5eb8d8da1531818fd667cf7c9caa56bcf2a0efa131a16b0549940bb18030",
@@ -118,6 +120,7 @@
     "NobodyThankedYou": "b6f34a1f9167f342c2e3806b9bb074d655fe1405bb0776d7aacbce3990ea7e7c",
     "NotEvenAFly": "d02e9ba8fbc2cbaf68b7686449316195a6fa8f59e01dd47547ead1a50bd88e03",
     "NotForgotten": "edfacf76b8b90619e9d50d4f949c6b2759cf9d185744fecb11a4f0f68397566a",
+    "NothingMissed": "79b1863bc44c04b82f1862b3d022eac58ddf703b284c7e06524cafdd6acebc99",
     "NowWhat": "af73416b6c6375cef4cabfcecb7f9976767e826e3ffb9bb82afb71b37ad26bce",
     "OneBranch": "1cda12504d098ab9188da26cbc909d657244d919e1f15a4b8ca924944e3bd654",
     "OneCallTwoDays": "f7c05cabf8efef978f1ab472c611e568cc3ce337776afc1a2df640785392367c",
@@ -137,6 +140,7 @@
     "Patience": "5fbdc482c2b4927e743a4c70fff92a054b5163d9e2c418c4af23ec246a0cf28c",
     "PearlProblem": "2d0121f2888705cd048fb669d6abe2c31a10f63e8938f74573bb0dd2fbbb6939",
     "PrayForThem": "1c4fafaf1529c43a1ef6ff17ccad898cb6868d1ec6b030979d0409f33e5c49ce",
+    "PrayJanazah": "0e896d42bff4d9492da26c195efab1a94495112c4b30e34eafa4352f35e36602",
     "ProphetsMessengers": "600c0849ff963984dd63aaae0132034f34025eede58dcf0a4660bc854b6dbbf4",
     "ProtectedCeiling": "98925dd377f0104289cd7cac5a74353af44b478e31e700b92e900112c358d2cc",
     "Qiblah": "af0796a9fa3e89b7112b0ee81a1c7d1c5b97ee8fc74731241c92d1044e2462fc",
@@ -169,12 +173,14 @@
     "StrongOne": "9e5c1cc1868c1f997e5eac4d3e2995e5ce3d4c6574f9f85b6b7a8b976b379a7a",
     "SunlightInALog": "65cf372662715aac772a41b93a0d40628d0ca0517eeda942e0894811292eb4db",
     "Talbinah": "a708554c129a0d28b11612313a5b48409d9aa65897b32e59960d7ef315a5c206",
+    "TellThem": "d51c8a7b88624e8b099b43ea7367c283def38ee0789a1b2062f6cdc115ce4b2e",
     "TheElephant": "74e3a0a97ebda7f0461fbc3832235360fdbafa5a421a1fe4e8b66ce4e104ed2f",
     "TheFitrah": "4c926d52ca2057ab9a7cfe2cb731714e1b374af9abde0f15368c28f09118a3a3",
     "TheHijrah": "c9ea7de0517482c69fbffcd0c47f2a02dc85e54665a41ed858000b6c46499a91",
     "TheNeighbour": "0a3db45e5dd7b3816484a23ad562e85e75ffc31d83ed3ae2ac06aef7d34b4bd4",
     "TheThirdPerson": "e0ca52ccfe317651d9cab91d507910dc55a48986c881fd17c9754849e5418441",
     "TheyAskYou": "2e141f50e5909024e041a704c5d9d6f51fb3acecda0f75c16294f28d1a738dd0",
+    "ThirteenAnswers": "6589d037395b4dc49592b02d5fe460282bb7eae315025bec8317dc7539ce7c88",
     "ThreeBreaths": "fe330c7c2fe9d5173a2e4219a64242cd7118effc2ea8cd709b30693071f2c2de",
     "ThreeCreations": "63fd001c42e80455d234a3c32647383be748228644d2b0327084db95578a5839",
     "ThreeKnocks": "f915aaac09d014f509affd3e40f46647a23369f6a3d36e2d4897acb083a88b98",
@@ -208,7 +214,7 @@
     "Yunus": "28ed2949ea6f330a1d045cb7dcf4d15a469621001c26a6014a38bb6cd672506a",
     "Zawal": "f23ce26d0631f59da0bc40d4f2a17767855d43ab1eda972d68318378dc216326"
    },
-   "version": "1798601178-7970"
+   "version": "1798601968-043f"
   },
   "poster": {
    "files": {
