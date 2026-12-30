@@ -226,16 +226,19 @@
    "files": {
     "Ant": "8d6451dd76a45877869da5c95b18a24251f1aed9c4e6da15ea8d141da569fece",
     "Bee": "a2734fcdb54f9aace31f0423317943e0c65789018f7a660e0fb92af94e00c7b3",
+    "BestDay": "4503a9a4a4ef449f1e0d6d435ae78c0c97cda296373b3f6e927ef6794e9f0260",
     "Birds": "ff55bc54bc9b155108c725faa844394ea303d6190a1b5db2107d30385a17f098",
     "Camel": "76a4e6c7ed8aa61e75b0f62fb2d2d3942b5deed2409b65032b18cbfc2d5144a7",
     "Caravan": "46be82f4fd6a034c50eae2b35f656ffb5bc2becc3aaadedd01922f9617f6445b",
     "Crow": "59f15c9468d9bd39dc8930ab45c500df5bc4adaaea2d334a7412bfd45e5b3030",
     "DeepSea": "d711adb6c42468b7ecaa23d4d3ee2899e8406c3019b146e0a8acf5fdc0e13b81",
     "Faqir": "61a8ba8a3d58061a9ef945c558f859ae2d29b75dc5777cdc8154d06e392ba8f7",
-    "Guarded": "0d7f0c412573d280ba9bf6d162ae109bedfccf86f23d606eb5754e90d6fb6392",
+    "FreshPage": "cbe66b890b822c485ef62a3dd9826a4c158e0ddbbc97bcf1923b451910c1dcca",
+    "Guarded": "a94d490bd8b9611e2f3c99e2d10863a325187ae00d39548c0f490c2aeeb66f7d",
     "Hearts": "e1007cea00718b575f2f9624c30b002a99adb0f43e7e7886a3b2d63b75852050",
     "Honey": "23e52e8b6b3571c08a947390e5be656a306d4a508b2ae9eb9d6b03a72ef38887",
     "Hundred": "02462a3244cd613a228a5c40b1bf18eb2bdb697e1acbc312b65b4f9f1b1e0653",
+    "Istighfar": "746131c4a4c0cb10f5b80952dc1a0bed1222240a097a66e94f92180805227016",
     "Jumuah": "b2dc4b809866fda98bc3067cb6af0ea29ead9ebfe22f19f0a61bd8ce2438d136",
     "Kahf": "4a9a6bdee78a5dea025bc0d1413932c05a8f6a6c4c43534b53d7f15b130851e0",
     "Main": "8d9a7d767d665d21ff32212d9760f1c9b3f90ec95f90546048a4488109224316",
@@ -243,17 +246,22 @@
     "Mosquito": "f722134872578ec2c05d8ed0ffac565fbf26f4e57384c2eda86b3be92346fae0",
     "Near": "a98be714a3a81796cf914ab76a69c1e36ede7cfff0aa7619d64b038faa6df0ac",
     "NoEye": "b5e847c270cab3a948982739197d06d2dc36243bb76e80257ada6b2ff7f853be",
+    "OneThird": "d8ea079234d83a6dc08718a78a1ae0684751649760fe5f6074dcded6f127dea0",
     "OpenChest": "5bf405b55b80bc7e2739f9eb951669192f24e69a6a9de347e0c9a08a3eac4033",
     "Palm": "6c3634cdaa196f1c4343462853fd0f2c8a31cdce8e1e52ac6505c9c3ec437fb1",
     "Patience": "6a9e77006ab0a060fc80c76f63e17cae475614d10c6eef2c80c682f77939d340",
     "Qiblah": "79b08655dd032b57d307828093ce7b77103da61e894dcd6d62f0328d813fce5c",
     "R10": "81a31ed8a7852c39937d5741f5a7af5560f609a7a344f65b6b5528861227633a",
     "R11": "3bd502e11bafa28acac9f2ce7baa9f1e5dd93c350a64975089dc3b52afd3d364",
+    "R12": "71098e188ee188029c7cc94a7650fc31dac25a7b80c83c6f3f63870d4f4356cc",
+    "R13": "f7203dc922af3bce4ad894ae5bdf0f0f6ea7881ba0b3d46795360639b12bea65",
+    "R14": "aabe38257bcdabd224301fec99e048363e0ceadc79d2e591ac60fa9bcda921ae",
     "R5": "6c43b5496ff3e9c63df6ff62c444c6489339e92cfae6084449481ff80de3574e",
     "R6": "0cae46e54da319058894f3a8fb1fdacb001d0b23340c08ca9df2edbb3d2dc496",
     "R7": "e13550f75b619b7d444f0bb4a7510b6ee53937dbd016cfc274b04fe0ab516946",
     "R8": "ac7e53f2c13a27e33e550383cbaaabd599d6b4364fe4e4f118e67a7ab941a972",
     "R9": "9128dbb1d7e9b1500395d1acc3524f7ba1c2b79d9ee272595cdda5e353170d5c",
+    "Rahman": "d36e744cb1168490fbe56bcc47a7598b1bebf1c3dbb5d1eec10758fdf6209f8e",
     "Rain": "b8868b5ab6799ceaa75a00069c6870bb48961fa8d1442e2932255c3d5e7a4335",
     "River": "2c7c111887cca3ddeec0ebc268964ad1a59f635b5f10e32be5c7161f2275957f",
     "Seasons": "0667eefe7a303b224ead64f7e7b3813626af32e602fcd8d8b6addb835217e95a",
@@ -262,10 +270,11 @@
     "Sleep": "9303e4ad531aa00195a3c261ac8af3b4fc1c908814be9d875a1c4eda9df24dd8",
     "Space": "bd97e22ff347d337b5888d29f007f9d276bcb676177bfe7a9331a44fc117cf1b",
     "Spider": "6ab750c061bde4f8f245dc411721ff290df1f76adc1e68b204644d03b3d7cf2a",
+    "TwoSeas": "7a174f7c54c81e1489b6d81baa04543bcb87dbb7fb6bc1c4aa547e98be6353cd",
     "Water": "258253632630deb5c237a855d6c69c1e918e6319e917f6946f6f22ad6383eb7e",
     "Yunus": "1afc4e0465987859db12231665a143cdc67dc37aa11a0e3ecfdf21b1d84912f5"
    },
-   "version": "1798376110-9d36"
+   "version": "1798602533-f03d"
   }
  },
  "drive_reels": {
@@ -284,6 +293,10 @@
   "11Iv3pN91i4EYLzSqLeDYUPlfJnMT7Y8-": [
    "qp-53",
    "2026-12-17T02:11:55.119Z"
+  ],
+  "11ZUXXoYO3p0QStBxpoJV_TZYjGiy2yfX": [
+   "rooted-62",
+   "2026-12-30T04:02:56.723Z"
   ],
   "12A9KFryFbigHVCVvr1_HTZCcWW7pLVPK": [
    "rooted-58",
@@ -320,6 +333,10 @@
   "18a6xHZr8nmy208xv8XIiL98SZRivatMg": [
    "qp-54",
    "2026-12-17T02:11:59.586Z"
+  ],
+  "19JorCX37f49ldqTSNO0Ql9JstjuYmkKZ": [
+   "qp-78",
+   "2026-12-30T03:43:21.201Z"
   ],
   "1AXsxKHZY1PyxxjcbUSatCOylgqCWCken": [
    "rooted-57",
@@ -369,6 +386,10 @@
    "ramadan-58",
    "2026-12-27T13:34:37.440Z"
   ],
+  "1GkWLop3WWSf2OCZgVOp-MLw9L3OgW_AM": [
+   "qp-78",
+   "2026-12-30T03:43:22.191Z"
+  ],
   "1Gs37_inOZY_kkEIRKE6sSesjXo0SK9BR": [
    "rooted-53",
    "2026-12-23T14:54:14.642Z"
@@ -404,6 +425,10 @@
   "1LHNsLxqcajYgZz9o0jmWt8xPghaXuFEy": [
    "rooted-60",
    "2026-12-29T20:32:58.491Z"
+  ],
+  "1Lbxez-OhFOwYP63pt-SiA7-npGRoU8l3": [
+   "ramadan-63",
+   "2026-12-30T03:53:25.821Z"
   ],
   "1Lgwt3OM8M-pW_1chNhXEQTjOiVy5Y6zo": [
    "qp-55",
@@ -493,6 +518,10 @@
    "qp-41",
    "2026-12-17T02:10:29.588Z"
   ],
+  "1UWxDOGz36u5BOvosWf0dIBVEBsU-zWqM": [
+   "ramadan-63",
+   "2026-12-30T03:53:26.892Z"
+  ],
   "1X5UyYZWrJC6Ljjd_uhkKkbqzGEuWsLTr": [
    "ramadan-53",
    "2026-12-23T14:53:56.852Z"
@@ -577,6 +606,10 @@
    "qp-47",
    "2026-12-17T02:11:05.537Z"
   ],
+  "1tRxKyeMo-vahje2PkSHmLpUJcimYvXHf": [
+   "rooted-62",
+   "2026-12-30T04:02:55.644Z"
+  ],
   "1uHq9OGELf8NnhOrf8Xw5YhPqg-X5OczK": [
    "qp-46",
    "2026-12-17T02:11:00.892Z"
@@ -603,6 +636,15 @@
   ]
  },
  "stand_in_captions": [
-  "p-patience"
+  "p-best-day",
+  "p-fresh-page",
+  "p-istighfar",
+  "p-one-third",
+  "p-patience",
+  "p-r12",
+  "p-r13",
+  "p-r14",
+  "p-rahman",
+  "p-two-seas"
  ]
 }
