@@ -89,6 +89,7 @@
     "LampAndLight": "8b438b46c1988254c2c236aca9cac42573c16603f41e03f263ebe10cc45b5ea2",
     "LastTwoBaqarah": "f9ccffd4c4ea58d5ecdcb182107cc3b18506570c3b516e06b476ce9a4859be2b",
     "Lightning": "dd30c999bee929717c960c401a76c4ba68f473731295259f5ba2082829130c1a",
+    "LikeMountains": "a98e5504cf52d8f95c0aca87551812a8ab6fc72d4be72052a8339b6897290bc5",
     "LikeTheBirds": "5fd6b0135dab0135d2fb386764c2cbb192af19d38870362a9f777311dac054bc",
     "LongestToShortest": "dd82c8c6611a423ed79abe6251a60dd586e849e0b20384eb0f9dc5554f47d9d3",
     "LookBelow": "768adbfbb5be314e63f44e56647ce9735440eca1fe6978d57b540ecfdbea14aa",
@@ -112,11 +113,14 @@
     "NeverAlone": "366ced98bc63714531eb0b2c8b435cc503b549e5183b126e16290b84bd07f8b8",
     "NeverTooFar": "6659f354316ebcc7139bed0e589fea9cb6763f28dccd3ad3a496d93c07ce2608",
     "NoEnvyButTwo": "c4d1768b0716ee903a2a38b0e30cba5b5817106f17fb1fb2ba765203b6ad3ee3",
+    "NobodyThankedYou": "b6f34a1f9167f342c2e3806b9bb074d655fe1405bb0776d7aacbce3990ea7e7c",
     "NotEvenAFly": "d02e9ba8fbc2cbaf68b7686449316195a6fa8f59e01dd47547ead1a50bd88e03",
     "NotForgotten": "edfacf76b8b90619e9d50d4f949c6b2759cf9d185744fecb11a4f0f68397566a",
     "NowWhat": "af73416b6c6375cef4cabfcecb7f9976767e826e3ffb9bb82afb71b37ad26bce",
     "OneBranch": "1cda12504d098ab9188da26cbc909d657244d919e1f15a4b8ca924944e3bd654",
+    "OneCallTwoDays": "f7c05cabf8efef978f1ab472c611e568cc3ce337776afc1a2df640785392367c",
     "OneDoorTwoDuas": "faa2cfdaf0688931e0daf6be84ca77d5e1347c1d9e3f2ccb67d9e61a2424aa4d",
+    "OneInForty": "a36387bed67a1edd25da8e4737d1e791a69ed5e4018093aeced2beaa737e3866",
     "OneLastLetter": "5549e392c0f974e605f37f5c2d150c5a9a7de253ad2bd1dcd490deab4b664c48",
     "OneLight": "6f67e394a0e2817cc9c8d9e94508814b7913f50961bdf14535ba79c93f2ee9da",
     "OneThird": "417f6b7d0ebcd499f098a86abecf456cf912926765b8b4eb00005232667ff857",
@@ -168,6 +172,7 @@
     "TheyAskYou": "2e141f50e5909024e041a704c5d9d6f51fb3acecda0f75c16294f28d1a738dd0",
     "ThreeBreaths": "fe330c7c2fe9d5173a2e4219a64242cd7118effc2ea8cd709b30693071f2c2de",
     "ThreeCreations": "63fd001c42e80455d234a3c32647383be748228644d2b0327084db95578a5839",
+    "ThreeKnocks": "f915aaac09d014f509affd3e40f46647a23369f6a3d36e2d4897acb083a88b98",
     "TruthSavedHim": "22697f24129cd49e42118aa6cf2150c629d5afd0b21856171ba1f3713b1e361e",
     "TurnedInSleep": "970562fae78283084d03bab67afc8bdd99dea07cd48054067cf70bb8ba737a67",
     "TwelveMonths": "23a6ad46f637aeadbca67515ab2aee1790f2b8c4b5d09b3ada67e4c865a40427",
@@ -187,6 +192,7 @@
     "WhenItRains": "4d1c39fe6208b1069871d5627dd1f911f4e6761df5ebb708db32292bbc745ff4",
     "WhenYouSneeze": "3873b1540da4c044f036e354d2f9763886b92174206e33af8389b93edf2676e8",
     "WhereDidItGo": "52cb857ed4e66cd9f5aca6ccdf859687b4e45393fc3b6cd2d2282441617e8440",
+    "WhereItHurts": "2bc8c6e99eb78faca5cb03df630cfb70c1cff67dd6997c9b7c30c8cd569aadc2",
     "WhoIsCalled": "b933751478dc79cd6a75d4236393925a97ed6a7a7c688a8aae480211e7d1cadd",
     "WhoReceivesZakah": "85a0f70384671f25bcb427eca35c1627ee8aabad64996e98709bac8ef047b736",
     "WhomAllahLoves": "891f22ebbba7e773dbbaf68cc688396f6de5de46848367181a4d90c43d814dfd",
@@ -196,7 +202,7 @@
     "Yunus": "28ed2949ea6f330a1d045cb7dcf4d15a469621001c26a6014a38bb6cd672506a",
     "Zawal": "f23ce26d0631f59da0bc40d4f2a17767855d43ab1eda972d68318378dc216326"
    },
-   "version": "1798584383-500c"
+   "version": "1798600240-8e4d"
   },
   "poster": {
    "files": {
