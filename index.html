@@ -356,10 +356,18 @@ let late=0,lateUp=0,ver={},vs={},sIdxVer='',moreVer='',moreT=0;const mark=(i,v)=
 const SIB=/(^|\.)github\.io$/.test(location.hostname)?'/':'https://gskrafdie.github.io/';let homeAt={};
 function setHomes(j){homeAt={};if(!PUB||!j.homes)return;for(const i of j.items){const b=j.homes[i.q];if(!b)continue;const u=SIB+b+'/';if(i.k!=='reel')homeAt[`i/${i.id}.jpg`]=homeAt[`h/${i.id}.jpg`]=u;else if(i.au===i.id||!homeAt[`m/${i.au}.mp3`])homeAt[`m/${i.au}.mp3`]=u}}
 const at=p=>(homeAt[p]||'')+(ver[p]?p+'?v='+ver[p]:p),film=i=>{const v=ver[`r/${i.s}-${Math.floor(i.n/10)}.json`];return`r/p.html${v?'?v='+v+'&p=2':''}#${i.id}`};   // a replaced file gets a new address, so nobody sees the old one
-function ensureSearchIndex(){
-  const k=updated+'|'+moreVer;if(sIdxVer===k)return;
-  for(const i of L){const a=fold([i.t,meta(i),i.ref,i.k==='info'?CAT[i.c]:''].join(' '));sIdx.set(i,[a,a+' '+fold(i.src)+' '+fold(more?.[i.id]?.x)+' '+fold(more?.[i.id]?.cap)])}
-  sIdxVer=k;
+// what Search looks through: each piece's words, folded once
+function words(i,k){
+  if(sIdx.get(i)?.[2]===k)return;
+  const m=more?.[i.id],a=fold([i.t,meta(i),i.ref,i.k==='info'?CAT[i.c]:''].join(' '));sIdx.set(i,[a,a+' '+fold(i.src)+' '+fold(m?.x)+' '+fold(m?.cap),k]);
+}
+function ensureSearchIndex(){const k=updated+'|'+moreVer;if(sIdxVer===k)return;for(const i of L)words(i,k);sIdxVer=k}
+// the same, a few pieces at a time as soon as Search opens, so the first letter typed does not wait for it
+let warmT=0;
+function warmSearch(){
+  clearTimeout(warmT);const k=updated+'|'+moreVer;if(!more||moreVer!==updated||sIdxVer===k)return;let n=0;
+  const go=()=>{if(k!==updated+'|'+moreVer||sIdxVer===k)return;const t=performance.now();while(n<L.length&&performance.now()-t<5)words(L[n++],k);if(n<L.length)warmT=setTimeout(go,8);else sIdxVer=k};
+  warmT=setTimeout(go,0);
 }
 function scheduleMore(delay=0){
   if(moreVer===updated||moreP||!L.length)return;
@@ -409,7 +417,7 @@ async function sync(loud,quiet){
   $('sync').classList.remove('on');
 }
 const label=()=>{$('sync').hidden=!(late||lateUp);$('ft').hidden=!L.length;$('syncT').textContent=late?late+' new':lateUp?lateUp+' updated':plural(L.length,'piece');$('sync').classList.toggle('hot',!!(late||lateUp));$('sync').setAttribute('aria-label',late?`Show ${plural(late,'new piece')}`:lateUp?`Show ${plural(lateUp,'updated piece')}`:'Check for new pieces')};
-const getMore=()=>{if(moreP)return moreP;const u=updated,a=bust('more.json',encodeURIComponent(u)),p=fetch(a).then(r=>{if(!r.ok)throw 0;saveApp(a,r);return r.json()}).then(j=>{if(u!==updated)return getMore();const old=more;more=j;moreVer=u;sIdxVer='';blurb();if(cur&&old?.[cur.id]?.cap!==j?.[cur.id]?.cap)info(cur);if(tab==='search'&&!cur&&q.trim())find();return j}).catch(()=>{if(moreP===p)moreP=null;return more||{}});return moreP=p};
+const getMore=()=>{if(moreP)return moreP;const u=updated,a=bust('more.json',encodeURIComponent(u)),p=fetch(a).then(r=>{if(!r.ok)throw 0;saveApp(a,r);return r.json()}).then(j=>{if(u!==updated)return getMore();const old=more;more=j;moreVer=u;sIdxVer='';blurb();if(cur&&old?.[cur.id]?.cap!==j?.[cur.id]?.cap)info(cur);if(tab==='search'&&!cur){if(q.trim())find();else warmSearch()}return j}).catch(()=>{if(moreP===p)moreP=null;return more||{}});return moreP=p};
 $('sync').onclick=()=>{if(!late&&!lateUp)return sync(true);late=lateUp=0;label();if(picking)pick(false);route.v='';if(tab==='')route();else location.hash='home';spot.home=0;scrollTo({top:0})};
 addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>60000)sync(false,true);if(document.hidden){pause();feedPause()}else newDay()});
 const newDay=()=>{if(!tab&&!cur&&!picking&&L.length&&home.day&&home.day!==dayKey()){route.v='';route()}};addEventListener('pageshow',e=>{if(e.persisted){newDay();sync(false,true)}});addEventListener('focus',()=>newDay());
@@ -608,7 +616,7 @@ let qT=0;
 function search(){
   const f=filt.search;
   view.innerHTML=`<div class="page"><h2>Search</h2><div class="find"><input id="q" type="search" name="q" enterkeyhint="search" spellcheck="false" placeholder="Patience, 2:286, Bukhārī…" aria-label="Search the library" autocomplete="off"></div><div class="cbar">${suchip()}${f?`<div class="chips">${chipset(NEED,f,k=>inSura(L.filter(i=>i.w?.includes(k)),suf.search).length,'All topics')}</div>`:''}</div><div id="res"></div></div>`;
-  const inp=$('q');inp.value=q;inp.oninput=()=>{q=inp.value;clearTimeout(qT);if(!q.trim()){syncQ();find();return}qT=setTimeout(()=>{syncQ();find()},90)};if(!more||moreVer!==updated)getMore().then(find);else if('requestIdleCallback' in window)requestIdleCallback(()=>ensureSearchIndex(),{timeout:400});find();if(matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});amb('#3a3a44');centre();
+  const inp=$('q');inp.value=q;inp.oninput=()=>{q=inp.value;clearTimeout(qT);if(!q.trim()){syncQ();find();return}qT=setTimeout(()=>{syncQ();find()},90)};if(!more||moreVer!==updated)getMore().then(find);else warmSearch();find();if(matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});amb('#3a3a44');centre();
 }
 const TRY=['Patience','Forgiveness','Sleep','Gratitude','Parents','Charity','Night prayer','Laylat al-Qadr','Friday','Rain','Animals','Ibrāhīm','Yūsuf','2:186'];
 // a word matches from its beginning, so “rain” finds rain and not brain; Arabic matches anywhere, because of joined prefixes
