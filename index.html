@@ -824,7 +824,7 @@ cv.onerror=()=>{const i=cvI;if(!i||!cv.getAttribute('src'))return;if(cv.src.incl
 cv.onplaying=()=>{const b=()=>cvI&&cv.classList.add('in');cv.requestVideoFrameCallback?cv.requestVideoFrameCallback(b):setTimeout(b,60)};
 cv.onplay=cv.onpause=()=>{if(cur?.k==='card')pp()};cv.onended=()=>{cv.go=false;cv.classList.remove('in');if(cur?.k==='card'){pp();bar(cur.d)}};      // it ends on the still, which is sharper: so that is what stays
 cv.ontimeupdate=()=>{if(cur?.k==='card'&&!cv.seeking)bar(cv.currentTime);else if(!cur&&F.cv)slideAt(F.n)?.querySelector('.fp i')?.style.setProperty('transform',`scaleX(${Math.min(1,cv.currentTime/(cvI?.d||1))})`)};
-function cardPlay(){const i=cur;filmIn(i,slot.c.firstElementChild,false);if(cv.ended||cv.currentTime>i.d-.15)cv.currentTime=0;cv.go=true;cv.play().catch(()=>{cv.go=false;pp()});pp()}
+function cardPlay(){const i=cur;if(cv.error)filmOff();filmIn(i,slot.c.firstElementChild,false);if(cv.ended||cv.currentTime>i.d-.15)cv.currentTime=0;cv.go=true;cv.play().catch(()=>{cv.go=false;pp()});pp()}
 const cardToggle=()=>cvI===cur&&!cv.paused?(cv.go=false,cv.pause()):cardPlay();
 function mk(i){const d=document.createElement('div');d.className='slot';if(i)d.innerHTML=body(i);track.append(d);return d}
 const sharp=(d,i)=>{if(!d||!i||i.k==='reel')return;const m=d.querySelector('img');if(!m)return;if(!m.src){m.decoding='async';m.onload=()=>{m.classList.add('in');if(cur===i)finest()};m.src=at(`i/${i.id}.jpg`)}else if(cur===i&&m.complete)finest()};
