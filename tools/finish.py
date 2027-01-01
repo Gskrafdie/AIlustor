@@ -7,7 +7,7 @@ import datetime,hashlib,html,json,os,re,shutil,sys
 from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from cards import card; from refs import LIMIT,fix; import media
 D=os.path.abspath(sys.argv[1])+'/'; URL='https://gskrafdie.github.io/AIlustor/'
-SER={'qp':'Qur’an patterns','ramadan':'100 days till Ramadan','rooted':'Rooted'}
+SER={'qp':'Qur’an patterns','ramadan':'100 days till Ramadan','rooted':'Rooted'}; LANE={'dhikr':'Dhikr','reminder':'Reminder','dua':'Duʿāʾ'}
 with open(D+'library.json',encoding='utf-8') as fh: lib=json.load(fh)
 with open(D+'more.json',encoding='utf-8') as fh: more=json.load(fh)
 # every verse in a caption is named, whichever way the caption came in
@@ -33,7 +33,7 @@ if lib.get('homes'):                                           # pictures and re
     for i in L:
         if 'q' not in i: sys.exit(f"{i['id']} has no media repository: add it with add.py")
 for i in L:                                                    # nothing may point at a file that is not there
-    need=[f"t/{i['h'][0]}.webp"]+([f"m/{i['au']}.mp3",f"r/{i['s']}-{i['n']//10}.json"] if i['k']=='reel' else [f"i/{i['id']}.jpg"]+([f"h/{i['id']}.jpg"] if i.get('hb') else []))
+    need=[f"t/{i['h'][0]}.webp"]+([f"m/{i['au']}.mp3",f"r/{i['s']}-{i['n']//10}.json"] if i['k']=='reel' else [f"i/{i['id']}.jpg"]+([f"h/{i['id']}.jpg"] if i.get('hb') else [])+media.films(i))
     lost=[f for f in need if f not in v]
     if lost: sys.exit(f"{i['id']}: missing {lost}")
 j=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
@@ -79,12 +79,12 @@ cards_v=h(os.path.join(os.path.dirname(os.path.abspath(__file__)),'cards.py'))
 next_cache={}; drawn=0
 for i in L:
     n,k=map(int,i['h'])
-    t=i['t']; sub=f"{SER[i['s']]}, episode {i['n']}" if i['k']=='reel' else i.get('ref') or 'AIlustor library'; cap=more[i['id']]['cap']; d=lead(cap); u=f"{URL}p/{i['id']}/"
+    t=i['t']; sub=f"{SER[i['s']]}, episode {i['n']}" if i['k']=='reel' else f"{LANE[i['c']]}, {i['ref']}" if i['k']=='card' else i.get('ref') or 'AIlustor library'; long=i['d'] if i['k']=='reel' else None; z=800 if i['k']=='card' else 750; cap=more[i['id']]['cap']; d=lead(cap); u=f"{URL}p/{i['id']}/"
     o_path=f"{D}o/{i['id']}.jpg"
-    fp=hashlib.sha256(j([cards_v,v[f"t/{n}.webp"],k,t,sub,cap,i['a'],i['d'] if i['k']=='reel' else None]).encode('utf-8')).hexdigest()[:16]
+    fp=hashlib.sha256(j([cards_v,v[f"t/{n}.webp"],k,t,sub,cap,i['a'],long]).encode('utf-8')).hexdigest()[:16]
     if force_all or not os.path.exists(o_path) or og_cache.get(i['id'])!=fp:
         im=sheets.get(n) or sheets.setdefault(n,Image.open(f'{D}t/{n}.webp').convert('RGB'))
-        card(im.crop((k%3*600,k//3*750,k%3*600+600,k//3*750+750)),t,sub,cap,i['a'],i['d'] if i['k']=='reel' else None).save(o_path,quality=84,progressive=True)
+        card(im.crop((k%3*600,k//3*z,k%3*600+600,k//3*z+z)),t,sub,cap,i['a'],long).save(o_path,quality=84,progressive=True)
         drawn+=1
     next_cache[i['id']]=fp
     body=''.join(f'<p>{E(x)}</p>' for x in cap.split('\n') if x.strip()); os.makedirs(D+f"p/{i['id']}",exist_ok=True)

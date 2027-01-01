@@ -4,8 +4,8 @@
 DIR holds the live copies of library.json, more.json, f/fonts.css, and, when they exist, the reel bundles
 (r/<series>-<ep//10>.json) and the newest thumbnail sheet (t/<n>.webp) that SKILL.md says to fetch.
 Writes the changed files into DIR and prints the list to publish. Nothing is uploaded from here.
-Pictures (h/, i/) and reel sound go into the media repositories beside DIR: run "media.py open DIR" first and "media.py push DIR" after (see media.py)."""
-import base64,colorsys,datetime,hashlib,html,io,json,os,re,sys,threading,http.server,functools
+Pictures (h/, i/), reel sound and the films of daily cards go into the media repositories beside DIR: run "media.py open DIR" first and "media.py push DIR" after (see media.py)."""
+import base64,colorsys,datetime,hashlib,html,io,json,os,re,subprocess,sys,threading,http.server,functools
 from PIL import Image
 D=os.path.abspath(sys.argv[1])+'/'; W,H=600,750
 def rd(p):
@@ -15,6 +15,7 @@ def wr(p,b):
 spec=json.loads(rd(sys.argv[2]))
 SER={'qp':('Qur’an patterns',.168),'ramadan':('100 days till Ramadan',.15),'rooted':('Rooted',.14)}
 CATS={'science','studies','patterns','morale','dua','sunnah','ramadan'}
+LANES={'dhikr','reminder','dua'}      # a daily card: kind "card", n (its number in the series), day (2027-01-01), lane, title, ref, src, text, caption, image (3:4, 4320 x 5760), film (2160 x 2880, H.264 with its sound), colour (the card's own accent, such as #17595b: flat colours average to mud)
 KNOWN={'2b0c24d310':'../m/dawn.jpg','49f27ee23b':'../m/sky.jpg'}            # the shared backgrounds, already in the library at 2x
 lib=json.loads(rd(D+'library.json')); more=json.loads(rd(D+'more.json')); L=lib['items']; by={i['id']:i for i in L}; out=[]; warn=[]; at={}
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import media
@@ -25,12 +26,22 @@ def heavy(i,k,f):
     if not os.path.isdir(d): sys.exit(f'{d} is not here: run media.py open first')
     os.makedirs(os.path.dirname(f'{d}/{f}'),exist_ok=True); return f'{d}/{f}'
 for d in 'imrtf': os.makedirs(D+d,exist_ok=True)
+def film(src,i):
+    """the moving card: the full one as it is, and a 1080 x 1440 one that any phone plays smoothly"""
+    j=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',src],check=True,capture_output=True,text=True).stdout); s={x['codec_type']:x for x in j['streams']}; vid=s.get('video',{})
+    if (vid.get('codec_name'),vid.get('pix_fmt'),vid.get('width'),vid.get('height'))!=('h264','yuv420p',2160,2880) or s.get('audio',{}).get('codec_name')!='aac': sys.exit(f'{i}: the film must be H.264 yuv420p, 2160 x 2880, with AAC sound')
+    hd,sd=heavy(i,'card',f'm/{i}-hd.mp4'),heavy(i,'card',f'm/{i}.mp4')
+    subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-c','copy','-movflags','+faststart',hd],check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-i',src,'-vf','scale=1080:1440:flags=lanczos','-c:v','libx264','-profile:v','high','-level','4.0','-crf','18','-preset','slow','-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',sd],check=True)
+    out.extend([f'm/{i}-hd.mp4',f'm/{i}.mp4']); return round(float(j['format']['duration']),2),os.path.getsize(sd),os.path.getsize(hd)
 def tint(im):
     z=im.convert('RGB').resize((48,60),Image.BOX).tobytes(); px=[z[k:k+3] for k in range(0,len(z),3)]; a=[0,0,0]; w=0
     for p in px:
         p=[v/255 for v in p]; mx,mn=max(p),min(p); k=((mx-mn)/(mx+1e-6))**1.5*mx+1e-4; w+=k
         for c in range(3): a[c]+=p[c]*k
-    h,l,s=colorsys.rgb_to_hls(*[v/w for v in a]); return '#%02x%02x%02x'%tuple(round(v*255) for v in colorsys.hls_to_rgb(h,min(max(l,.30),.42),min(max(s,.22),.55)))
+    return calm([v/w for v in a])
+def calm(rgb):                                                   # the page behind a piece takes this colour: never too bright, too dark or too strong
+    h,l,s=colorsys.rgb_to_hls(*rgb); return '#%02x%02x%02x'%tuple(round(v*255) for v in colorsys.hls_to_rgb(h,min(max(l,.30),.42),min(max(s,.22),.55)))
 def slim(p,i):
     """a full reel page -> a light one that shares the library's fonts and backgrounds, and takes its clock from the player"""
     h=rd(p['html']); css=rd(D+'f/fonts.css') if os.path.exists(D+'f/fonts.css') else ''
@@ -85,7 +96,7 @@ def cover(i,s,full):
     w,h=im.size; cw=.874*w; y=SER[s][1]*h; return im.crop((round((w-cw)/2),round(y),round((w+cw)/2),round(y+cw*1.25))),round(t,2)
 tiles=[]
 for p in spec:
-    k=p['kind']; i=f"{p['series']}-{int(p['ep'])}" if k=='reel' else ('p-' if k=='poster' else 'i-')+re.sub(r'[^a-z0-9]+','-',p['id'].lower()).strip('-'); was=by.get(i)
+    k=p['kind']; i=f"{p['series']}-{int(p['ep'])}" if k=='reel' else f"c-{int(p['n'])}" if k=='card' else ('p-' if k=='poster' else 'i-')+re.sub(r'[^a-z0-9]+','-',p['id'].lower()).strip('-'); was=by.get(i)
     if was:                                                    # a changed piece: whatever the spec leaves out stays as it was
         q=dict(title=was['t'],src=was.get('src',''),ref=was.get('ref',''),cat=was.get('c',''),caption=more.get(i,{}).get('cap',''),text=more.get(i,{}).get('x',''))
         if p.get('src') and p['src']!=q['src'] and p.get('caption',q['caption'])==q['caption']: warn.append(f"{i}: its sources changed but its caption did not, check the caption. Sources were {q['src']}, now {p['src']}")
@@ -110,43 +121,46 @@ for p in spec:
         out.append(f)
         it=dict(id=i,k=k,s=s,n=n,t=t,d=d,au=i,src=p.get('src',''),a=tint(im),p=c)
     else:
-        assert k in('poster','info'),k; im=Image.open(p['image']).convert('RGB')
-        if abs(im.width/im.height-.8)>.004: sys.exit(f'{i}: the image must be 4:5, this is {im.size}')
-        if im.width<4320: warn.append(f'{i}: only {im.width}px wide, so it has no full-resolution version for zooming; draw the board at 4320 x 5400')
+        assert k in('poster','info','card'),k; tall=5760 if k=='card' else 5400; q_=95 if k=='card' else 90      # flat colour and thin type show JPEG marks sooner than paint does
+        if was and k=='card' and not p.get('image'): sys.exit(f'{i}: give its picture and film again, both are replaced together')
+        im=Image.open(p['image']).convert('RGB')
+        if abs(im.width/im.height-4320/tall)>.004: sys.exit(f"{i}: the image must be {'3:4' if k=='card' else '4:5'}, this is {im.size}")
+        if im.width<4320: warn.append(f'{i}: only {im.width}px wide, so it has no full-resolution version for zooming; draw it at 4320 x {tall}')
         hb=0; hf=heavy(i,k,f'h/{i}.jpg')
         if im.width>=4320:                                     # the version for zooming in and for downloads
-            os.makedirs(os.path.dirname(hf),exist_ok=True); (im if im.size==(4320,5400) else im.resize((4320,5400),Image.LANCZOS)).save(hf,quality=90,subsampling=0,progressive=True,optimize=True); hb=os.path.getsize(hf); out.append(f'h/{i}.jpg')
+            os.makedirs(os.path.dirname(hf),exist_ok=True); (im if im.size==(4320,tall) else im.resize((4320,tall),Image.LANCZOS)).save(hf,quality=q_,subsampling=0,progressive=True,optimize=True); hb=os.path.getsize(hf); out.append(f'h/{i}.jpg')
         elif os.path.exists(hf): os.remove(hf)                 # never leave the old picture behind a corrected one
-        if im.size!=(2160,2700): im=im.resize((2160,2700),Image.LANCZOS)
-        wf=heavy(i,k,f'i/{i}.jpg'); im.save(wf,quality=90,subsampling=0,progressive=True,optimize=True); out.append(f'i/{i}.jpg')
+        if im.size!=(2160,tall//2): im=im.resize((2160,tall//2),Image.LANCZOS)
+        wf=heavy(i,k,f'i/{i}.jpg'); im.save(wf,quality=q_,subsampling=0,progressive=True,optimize=True); out.append(f'i/{i}.jpg')
         old=by.get(i); it=dict(id=i,k=k,n=old['n'] if old else 1+max([q['n'] for q in L if q['k']==k] or [0]),t=t,ref=p.get('ref',''),src=p.get('src',''),a=tint(im),b=os.path.getsize(wf)); x=p.get('text','')
         if hb: it['hb']=hb
         if k=='info': assert p['cat'] in CATS,p['cat']; it['c']=p['cat']
+        if k=='card':
+            c=p.get('lane') or p.get('cat'); assert c in LANES,c; day=p.get('day') or was['y']; datetime.date.fromisoformat(day); d,f,fh=film(p['film'],i); it.update(n=int(p['n']),c=c,y=day,d=d,f=f,fh=fh)
+            if p.get('colour'): it['a']=calm([int(p['colour'][q:q+2],16)/255 for q in(1,3,5)])
     if i in at: it['q']=at[i]
     if not it['src']: warn.append(f'{i}: no sources given')
     if i in by: warn.append(f'{i} was already in the library: replaced'); it['h']=by[i]['h']; L[L.index(by[i])]=it
     else: L.append(it)
-    by[i]=it; tiles.append((it,im.resize((W,H),Image.LANCZOS))); more[i]={q:v for q,v in(('x',x),('cap',p.get('caption','').strip())) if v}
-# thumbnails: six to a sheet; fill the newest sheet first
-used={}
+    by[i]=it; tiles.append((it,im.resize((W,800 if k=='card' else H),Image.LANCZOS))); more[i]={q:v for q,v in(('x',x),('cap',p.get('caption','').strip())) if v}
+# thumbnails: six to a sheet; fill the newest sheet first. Cards are taller, so they have sheets of their own
+used={}; tall={}
 for q in L:
-    if q.get('h'): used.setdefault(q['h'][0],set()).add(q['h'][1])
+    if q.get('h'): used.setdefault(q['h'][0],set()).add(q['h'][1]); tall[q['h'][0]]=q['k']=='card'
 S={}
-def sheet(n):
+def sheet(n,z=H):
     if n not in S:
         f=D+f't/{n}.webp'
         if n in used and not os.path.exists(f): sys.exit(f'fetch t/{n}.webp from the artifact first')
-        S[n]=Image.open(f).convert('RGB') if n in used else Image.new('RGB',(W*3,H*2))
+        S[n]=Image.open(f).convert('RGB') if n in used else Image.new('RGB',(W*3,z*2))
     return S[n]
-last=max(used) if used else 0
 for it,im in tiles:
+    z=im.height
     if not it.get('h'):
-        while True:
-            free=[k for k in range(6) if k not in used.get(last,set())]
-            if free: break
-            last+=1
-        sheet(last); it['h']=[last,free[0]]; used.setdefault(last,set()).add(free[0])
-    n,k=it['h']; sheet(n).paste(im,((k%3)*W,(k//3)*H))
+        c=it['k']=='card'; last=max([n for n in used if tall[n]==c],default=0); free=[k for k in range(6) if k not in used.get(last,set())] if last else []
+        if not free: last=max(used,default=0)+1; tall[last]=c; free=[0]
+        sheet(last,z); it['h']=[last,free[0]]; used.setdefault(last,set()).add(free[0])
+    n,k=it['h']; sheet(n,z).paste(im,((k%3)*W,(k//3)*z))
 for n,im in S.items(): im.save(D+f't/{n}.webp',quality=86,method=5); out.append(f't/{n}.webp')
 lib['updated']=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 with open(D+'library.json','w',encoding='utf-8') as fh:

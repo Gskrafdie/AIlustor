@@ -72,7 +72,7 @@ jobs:
               if i['k'] == 'reel':
                   req += [f"m/{i['au']}.mp3", f"r/{i['s']}-{i['n']//10}.json"]
               else:
-                  req += [f"i/{pid}.jpg"] + ([f"h/{pid}.jpg"] if i.get('hb') else [])
+                  req += [f"i/{pid}.jpg"] + ([f"h/{pid}.jpg"] if i.get('hb') else []) + ([f"m/{pid}.mp4", f"m/{pid}-hd.mp4"] if i['k'] == 'card' else [])
               for path in req:
                   if path[:2] in ('i/', 'h/', 'm/') and lib.get('homes'):
                       if not 0 <= i.get('q', -1) < len(lib['homes']):
