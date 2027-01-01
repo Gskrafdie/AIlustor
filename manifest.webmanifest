@@ -33,6 +33,10 @@
  ],
  "shortcuts": [
   {
+   "name": "Cards",
+   "url": "./#cards"
+  },
+  {
    "name": "Reels",
    "url": "./#reels"
   },
