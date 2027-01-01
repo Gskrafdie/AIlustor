@@ -122,7 +122,9 @@ for p in spec:
         it=dict(id=i,k=k,s=s,n=n,t=t,d=d,au=i,src=p.get('src',''),a=tint(im),p=c)
     else:
         assert k in('poster','info','card'),k; tall=5760 if k=='card' else 5400; q_=95 if k=='card' else 90      # flat colour and thin type show JPEG marks sooner than paint does
-        if was and k=='card' and not p.get('image'): sys.exit(f'{i}: give its picture and film again, both are replaced together')
+        if k=='card':                                           # checked before anything is written
+            for x in('image','film','ref'):
+                if not p.get(x): sys.exit(f'{i}: a card needs its {x}'+(' again: picture and film are replaced together' if was and x!='ref' else ''))
         im=Image.open(p['image']).convert('RGB')
         if abs(im.width/im.height-4320/tall)>.004: sys.exit(f"{i}: the image must be {'3:4' if k=='card' else '4:5'}, this is {im.size}")
         if im.width<4320: warn.append(f'{i}: only {im.width}px wide, so it has no full-resolution version for zooming; draw it at 4320 x {tall}')
@@ -138,6 +140,7 @@ for p in spec:
         if k=='card':
             c=p.get('lane') or p.get('cat'); assert c in LANES,c; day=p.get('day') or was['y']; datetime.date.fromisoformat(day); d,f,fh=film(p['film'],i); it.update(n=int(p['n']),c=c,y=day,d=d,f=f,fh=fh)
             if p.get('colour'): it['a']=calm([int(p['colour'][q:q+2],16)/255 for q in(1,3,5)])
+            elif was: it['a']=was['a']
     if i in at: it['q']=at[i]
     if not it['src']: warn.append(f'{i}: no sources given')
     if i in by: warn.append(f'{i} was already in the library: replaced'); it['h']=by[i]['h']; L[L.index(by[i])]=it
@@ -157,7 +160,7 @@ def sheet(n,z=H):
 for it,im in tiles:
     z=im.height
     if not it.get('h'):
-        c=it['k']=='card'; last=max([n for n in used if tall[n]==c],default=0); free=[k for k in range(6) if k not in used.get(last,set())] if last else []
+        c=it['k']=='card'; last=max([n for n in used if tall[n]==c],default=None); free=[k for k in range(6) if k not in used.get(last,set())] if last is not None else []
         if not free: last=max(used,default=0)+1; tall[last]=c; free=[0]
         sheet(last,z); it['h']=[last,free[0]]; used.setdefault(last,set()).add(free[0])
     n,k=it['h']; sheet(n,z).paste(im,((k%3)*W,(k//3)*z))
