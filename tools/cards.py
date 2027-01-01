@@ -55,7 +55,9 @@ def place(im,art,x,y,w,h,r):
     art=art.resize((w,h),Image.LANCZOS); m=Image.new('L',(w*2,h*2),0); ImageDraw.Draw(m).rounded_rectangle([0,0,w*2-1,h*2-1],r*2,fill=255); m=m.resize((w,h),Image.LANCZOS)
     s=Image.new('L',im.size,0); s.paste(m.point(lambda v:v*150//255),(x,y+26)); s=s.filter(ImageFilter.GaussianBlur(30)); im.paste((0,0,0),(0,0),s); im.paste(art,(x,y),m)
 def card(art,title,sub,cap,amb,length=None):
-    W,H=1200,630; aw,ah=430,538; ax,ay=W-aw-54,(H-ah)//2; im=ground(W,H,amb,ax+aw//2,H//2); place(im,art,ax,ay,aw,ah,26)
+    W,H=1200,630; aw,ah=430,538
+    if art.height/art.width>1.3: aw,ah=408,544                     # a daily card is a little taller
+    ax,ay=W-aw-54,(H-ah)//2; im=ground(W,H,amb,ax+aw//2,H//2); place(im,art,ax,ay,aw,ah,26)
     d=ImageDraw.Draw(im,'RGBA'); X=64; TW=ax-X-56; ink=(245,242,236); soft=(245,242,236,190)
     if length:
         t=f'{int(length)//60}:{int(length)%60:02d}'; w=round(width(t,500,24))+66; d.rounded_rectangle([ax+18,ay+ah-64,ax+18+w,ay+ah-18],23,fill=(0,0,0,170)); d.polygon([(ax+36,ay+ah-51),(ax+36,ay+ah-31),(ax+53,ay+ah-41)],fill=(255,255,255)); write(d,ax+64,ay+ah-32,t,500,24,(255,255,255))

@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""The heavy files (h/ and i/ pictures, reel sound) live in their own public repositories next to this one:
-AIlustor-posters-1, AIlustor-infographics-1, AIlustor-reels-1, then -2 and so on. library.json lists them in "homes"; an item's "q" says which one holds it.
+"""The heavy files (h/ and i/ pictures, reel sound, the films of the daily cards) live in their own public repositories next to this one:
+AIlustor-posters-1, AIlustor-infographics-1, AIlustor-reels-1, AIlustor-cards-1, then -2 and so on. library.json lists them in "homes"; an item's "q" says which one holds it.
 On disk they sit beside DIR, e.g. SITE and AIlustor-posters-1 in the same folder.
   media.py open DIR        fetch each of them lightly (no old pictures are downloaded); add.py then writes new files there
   media.py push DIR        publish what add.py wrote, and wait until every file can be opened on the web. Always before library.json is pushed
   media.py check DIR       every file the library names is on the web, at the right size
-  media.py next DIR KIND   after the user has created the next repository (KIND: poster, info or reel): new pieces go there from now on"""
+  media.py next DIR KIND   after the user has created the next repository (KIND: poster, info, reel or card): new pieces go there from now on"""
 import concurrent.futures as cf,hashlib,json,os,re,subprocess,sys,time,urllib.request,urllib.error
-NAME={'poster':'AIlustor-posters-','info':'AIlustor-infographics-','reel':'AIlustor-reels-'}; WEB='https://gskrafdie.github.io/'; FULL=800e6      # leaves room for corrections: GitHub allows 1000 MB a site
+NAME={'poster':'AIlustor-posters-','info':'AIlustor-infographics-','reel':'AIlustor-reels-','card':'AIlustor-cards-'}; WEB='https://gskrafdie.github.io/'; FULL=800e6      # leaves room for corrections: GitHub allows 1000 MB a site
 def load(D):
     with open(os.path.join(D,'library.json'),encoding='utf-8') as fh: return json.load(fh)
 def folder(D,name): return os.path.join(os.environ.get('AILUSTOR_MEDIA') or os.path.dirname(os.path.abspath(D)),name)
-def files(i): return [f"m/{i['au']}.mp3"] if i['k']=='reel' else [f"i/{i['id']}.jpg"]+([f"h/{i['id']}.jpg"] if i.get('hb') else [])
-def size(i): return i['d']*24e3 if i['k']=='reel' else i.get('b',0)+i.get('hb',0)
+def films(i): return [f"m/{i['id']}.mp4",f"m/{i['id']}-hd.mp4"] if i['k']=='card' else []      # the moving card, at 1080 x 1440 and 2160 x 2880
+def files(i): return [f"m/{i['au']}.mp3"] if i['k']=='reel' else [f"i/{i['id']}.jpg"]+([f"h/{i['id']}.jpg"] if i.get('hb') else [])+films(i)
+def size(i): return i['d']*24e3 if i['k']=='reel' else sum(i.get(x,0) for x in('b','hb','f','fh'))
 def where(lib):
     """each heavy file -> the name of the repository that holds it"""
     H=lib.get('homes') or []; w={}
@@ -24,6 +25,7 @@ def where(lib):
 def last(lib,k): return max((n for n,h in enumerate(lib['homes']) if h.startswith(NAME[k])),key=lambda n:int(lib['homes'][n].rsplit('-',1)[1]))
 def place(lib,k,new=5e6):
     """the repository for a new piece: the newest one of its kind, as long as it has room"""
+    if not any(h.startswith(NAME[k]) for h in lib['homes']): sys.exit(f'no repository for {k} yet: the user creates {NAME[k]}1, then run media.py next')
     n=last(lib,k); used=sum(size(i) for i in lib['items'] if i.get('q')==n and (i['k']!='reel' or i['au']==i['id']))
     if used+new>FULL:
         h=lib['homes'][n]; a,b=h.rsplit('-',1); sys.exit(f'{h} is full ({used/1e6:.0f} MB). Ask the user to create the public repository {a}-{int(b)+1} (https://github.com/new?name={a}-{int(b)+1}&visibility=public), then run media.py next')
@@ -84,14 +86,14 @@ def push(D):
 def check(D):
     lib=load(D); w=where(lib); S={}
     for i in lib['items']:
-        if i['k']!='reel': S[f"i/{i['id']}.jpg"]=i.get('b'); S[f"h/{i['id']}.jpg"]=i.get('hb')
+        if i['k']!='reel': S[f"i/{i['id']}.jpg"]=i.get('b'); S[f"h/{i['id']}.jpg"]=i.get('hb'); S.update(zip(films(i),(i.get('f'),i.get('fh'))))
     lost=[f"{i['id']}: {f} has no repository" for i in lib['items'] for f in files(i) if f not in w]
     with cf.ThreadPoolExecutor(16) as ex: R=dict(zip(w,ex.map(lambda f:head(f'{WEB}{w[f]}/{f}'),w)))
     lost+=[f'{w[f]}/{f}: '+('not on the web' if n==-1 else 'no answer' if n==-2 else f'{n} bytes, the library says {S[f]}') for f,n in R.items() if n<=0 or S.get(f) and n!=S[f]]
     if lost: sys.exit('\n'.join(lost[:40]+[f'{len(lost)} problem(s)']))
     print(len(R),'media files are on the web, all as the library says')
 def following(D,k):
-    lib=load(D); a,b=lib['homes'][last(lib,k)].rsplit('-',1); h=f'{a}-{int(b)+1}'; p=os.path.join(D,'library.json')
+    lib=load(D); first=not any(h.startswith(NAME[k]) for h in lib['homes']); a,b=(NAME[k]+'0' if first else lib['homes'][last(lib,k)]).rsplit('-',1); h=f'{a}-{int(b)+1}'; p=os.path.join(D,'library.json')
     if head(f'{WEB}{h}/README.md')<0 and '--force' not in sys.argv: sys.exit(f'{WEB}{h}/ does not answer yet: it needs a README.md, a .nojekyll file and GitHub Pages switched on (branch main)')
     with open(p,encoding='utf-8') as fh: s=fh.read()
     old='"homes":'+json.dumps(lib['homes'],separators=(',',':')); assert s.count(old)==1; s=s.replace(old,'"homes":'+json.dumps(lib['homes']+[h],separators=(',',':')))
