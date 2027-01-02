@@ -4,7 +4,7 @@ Reels, posters, infographics and daily cards on the Qur'an and Sunnah by [@algo.
 
 **Open it:** https://gskrafdie.github.io/AIlustor/
 
-501 pieces, each with its caption and sources. The site updates itself when new pieces are added here.
+507 pieces, each with its caption and sources. The site updates itself when new pieces are added here.
 
 The app, captions and covers are in this repository. The pictures, the sound of the reels and the films of the cards are in their own, so that this one stays small: [posters](https://github.com/Gskrafdie/AIlustor-posters-1), [infographics](https://github.com/Gskrafdie/AIlustor-infographics-1), [reels](https://github.com/Gskrafdie/AIlustor-reels-1) and [daily cards](https://github.com/Gskrafdie/AIlustor-cards-1).
 
